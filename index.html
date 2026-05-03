@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дорн: Чайка / draft 0.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0c;
+  --bg-2: #131317;
+  --bg-3: #1c1c22;
+  --line: #2a2a32;
+  --text: #e8e8ea;
+  --text-dim: #888892;
+  --text-faint: #555560;
+  --accent: #c4ff3e;
+  --c1: #ff3ec4;
+  --c2: #ffce3e;
+  --c3: #ff8b3e;
+  --c4: #3effe1;
+  --c5: #c4ff3e;
+  --c6: #555560;
+  --trey: #ff7e3e;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --sans: 'Inter', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-weight: 300;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.mono { font-family: var(--mono); font-weight: 500; letter-spacing: 0.02em; }
+
+/* ─── HEADER / HERO ─── */
+header {
+  padding: 60px 40px 40px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 100%);
+}
+
+.hero-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.hero-meta .pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  margin-right: 8px;
+  margin-bottom: 6px;
+}
+
+.hero-meta .rec { color: var(--c1); border-color: var(--c1); }
+
+h1 {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(40px, 6vw, 80px);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: 28px;
+}
+
+h1 .slash { color: var(--accent); font-weight: 300; margin: 0 0.15em; }
+h1 .glitch { color: var(--text-dim); font-style: italic; font-size: 0.55em; vertical-align: super; }
+
+.tagline {
+  font-size: 18px;
+  color: var(--text-dim);
+  max-width: 720px;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.tagline strong { color: var(--text); font-weight: 500; }
+
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  margin-top: 36px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  flex-wrap: wrap;
+}
+
+.hero-stats div b { color: var(--text); font-weight: 700; display: block; font-size: 18px; margin-top: 4px; }
+
+/* ─── ALBUM PLAYER (HERO) ─── */
+.album-player {
+  margin-top: 40px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.album-player-label {
+  padding: 12px 16px;
+  background: var(--bg-3);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--line);
+}
+
+.album-player iframe { display: block; }
+
+/* ─── TRACK MAPPING TABLE ─── */
+.track-mapping { margin-top: 36px; }
+.track-mapping-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.mapping-table {
+  width: 100%;
+  max-width: 720px;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.mapping-table th {
+  text-align: left;
+  padding: 8px 10px;
+  background: var(--bg-3);
+  color: var(--text-dim);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mapping-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+
+.mapping-table tr:hover td { background: var(--bg-2); }
+
+.mapping-table td em { color: var(--text-dim); font-style: italic; font-family: var(--sans); }
+.mapping-table td.mono { color: var(--text-dim); }
+.mapping-table td.orphan { color: var(--c2); }
+
+/* ─── DOCTOR DORN SECTION ─── */
+.dorn-character {
+  padding: 80px 40px;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+}
+
+.dc-head { max-width: 900px; margin-bottom: 50px; }
+.dc-tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--c4); text-transform: uppercase; display: block; margin-bottom: 16px; }
+.dc-head h2 { font-size: clamp(32px, 4.5vw, 56px); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 12px; }
+.dc-sub { color: var(--text-dim); font-style: italic; font-size: 17px; }
+
+.dc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+@media (max-width: 1000px) { .dc-grid { grid-template-columns: 1fr; gap: 30px; } }
+
+.dc-col h3 { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--c4); margin-bottom: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+.dc-list { list-style: none; padding: 0; }
+.dc-list li { padding: 10px 0 10px 22px; position: relative; font-size: 15px; line-height: 1.6; color: var(--text); border-bottom: 1px dashed var(--line); }
+.dc-list li:last-child { border-bottom: 0; }
+.dc-list li::before { content: '◇'; position: absolute; left: 0; top: 10px; color: var(--c4); font-size: 12px; }
+.dc-list li strong { color: var(--c4); font-weight: 500; }
+
+.dc-text { font-size: 15px; line-height: 1.7; margin-bottom: 16px; }
+.dc-text strong { color: var(--c4); font-weight: 500; }
+
+.dc-quote {
+  font-family: 'Georgia', serif;
+  font-style: italic;
+  color: var(--text-dim);
+  border-left: 3px solid var(--c4);
+  padding: 14px 18px;
+  margin: 18px 0;
+  font-size: 15px;
+  line-height: 1.65;
+  background: var(--bg-2);
+}
+.dc-quote .dc-src { display: block; font-size: 11px; color: var(--text-faint); margin-top: 10px; font-family: var(--mono); font-style: normal; letter-spacing: 0.05em; }
+
+/* ─── DORN ECHO BLOCK in chayka ─── */
+.dorn-echo {
+  margin-top: 16px;
+  padding: 14px 18px;
+  background: rgba(62, 255, 225, 0.05);
+  border-left: 2px solid var(--c4);
+  border-radius: 2px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.dorn-echo::before {
+  content: '⟳ доктор Дорн в этой сцене';
+  display: block;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--c4);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.dorn-echo strong { color: var(--c4); font-weight: 500; }
+
+/* ─── BANDCAMP TRACK LINKS in scenes ─── */
+.bc-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.bc-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--clip-color, var(--accent));
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  transition: background 0.2s;
+}
+
+.bc-track:hover {
+  background: var(--bg-3);
+  text-decoration: none;
+}
+
+.bc-track::before {
+  content: '▶';
+  color: var(--clip-color, var(--accent));
+  font-size: 10px;
+}
+
+.bc-track .num {
+  color: var(--text-faint);
+  font-size: 10px;
+}
+
+.bc-track .dur {
+  color: var(--text-dim);
+  font-size: 10px;
+  margin-left: 4px;
+}
+
+.bc-track .ext {
+  color: var(--text-faint);
+  font-size: 9px;
+  margin-left: 4px;
+}
+
+/* ─── TIMELINE ─── */
+.timeline-wrap { padding: 50px 40px 30px; }
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap; gap: 8px;
+}
+
+.timeline-header h2 {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.timeline-header .session {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 0.1em;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 0;
+}
+
+@media (max-width: 700px) {
+  .timeline { grid-template-columns: 130px 1fr; }
+}
+
+.track-label {
+  padding: 14px 12px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.track-label:hover { background: var(--bg-3); }
+
+.track-label .num { color: var(--text-faint); font-size: 9px; letter-spacing: 0.2em; }
+.track-label .name { color: var(--text); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+.track-label .meta { color: var(--text-dim); font-size: 10px; letter-spacing: 0.05em; margin-top: 2px; }
+
+.track-clip {
+  position: relative;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+  cursor: pointer;
+  overflow: hidden;
+  transition: filter 0.2s;
+}
+
+.track-clip:hover { filter: brightness(1.15); }
+
+.track-clip::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--clip-color, var(--accent));
+}
+
+.clip-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.clip-title { font-family: var(--sans); font-size: 16px; font-weight: 500; color: var(--text); }
+.clip-title .sub { color: var(--text-dim); font-weight: 300; font-size: 13px; margin-left: 8px; }
+
+.clip-tags {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.clip-tags span { padding: 2px 6px; border: 1px solid var(--line); border-radius: 2px; margin-left: 4px; }
+
+.track-clip[data-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+.track-clip[data-disabled="true"]::before { background: var(--c6); }
+
+.track-1 { --clip-color: var(--c1); }
+.track-2 { --clip-color: var(--c2); }
+.track-3 { --clip-color: var(--c3); }
+.track-4 { --clip-color: var(--c4); }
+.track-5 { --clip-color: var(--c5); }
+.track-6 { --clip-color: var(--c6); }
+
+/* ─── SCENE ─── */
+.scene {
+  padding: 70px 40px;
+  border-bottom: 1px solid var(--line);
+  display: none;
+}
+
+.scene.open { display: block; animation: fadeIn 0.4s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.scene-head {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.scene-num {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--clip-color, var(--accent));
+  letter-spacing: 0.15em;
+}
+
+.scene-title { font-size: clamp(28px, 4vw, 48px); font-weight: 700; letter-spacing: -0.01em; }
+
+.scene-time {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+
+.scene-tagline {
+  color: var(--text-dim);
+  font-style: italic;
+  margin-bottom: 24px;
+  max-width: 700px;
+}
+
+.source-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.source-link::before { content: '→ '; color: var(--accent); }
+
+.scene-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 50px;
+  margin-top: 30px;
+}
+
+@media (max-width: 1100px) {
+  .scene-grid { grid-template-columns: 1fr; gap: 30px; }
+}
+
+.col h3 {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  margin-top: 30px;
+}
+.col h3:first-child { margin-top: 0; }
+
+/* ─── PARTITURA / TEXT ─── */
+.partitura {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.partitura p { margin-bottom: 14px; }
+.partitura em { color: var(--text-dim); font-style: italic; }
+.partitura strong { color: var(--c5); font-weight: 500; }
+
+.partitura h4 {
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 28px 0 12px;
+  letter-spacing: -0.01em;
+}
+
+.partitura h5 {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin: 22px 0 10px;
+}
+
+/* Дорновские красные пометки */
+.dorn-note {
+  display: block;
+  padding: 10px 14px;
+  margin: 12px 0;
+  background: rgba(255, 62, 196, 0.06);
+  border-left: 3px solid var(--c1);
+  font-style: italic;
+  font-size: 14px;
+  color: #ffb0e0;
+}
+
+.dorn-note::before {
+  content: '※ note from Иван Дорн';
+  display: block;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c1);
+  margin-bottom: 6px;
+  font-style: normal;
+}
+
+/* Диалог */
+.dialog {
+  margin: 14px 0;
+  padding: 12px 16px;
+  background: var(--bg-2);
+  border-radius: 2px;
+  border-left: 2px solid var(--text-faint);
+  font-size: 14px;
+}
+.dialog p { margin-bottom: 6px; }
+.dialog .speaker { color: var(--accent); font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; margin-right: 8px; }
+.dialog .stage { color: var(--text-dim); font-style: italic; font-size: 13px; margin: 4px 0 8px; }
+
+/* Поэзия / манифест */
+.verse {
+  margin: 20px 0;
+  padding: 18px 22px;
+  background: var(--bg-2);
+  border-left: 3px solid var(--accent);
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+  font-style: italic;
+}
+
+.verse .label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  text-transform: uppercase;
+  font-style: normal;
+  margin-bottom: 10px;
+}
+
+/* ─── PLAYER ─── */
+.player-embed {
+  margin: 0 0 30px;
+  background: var(--bg-2);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.player-embed iframe {
+  width: 100%;
+  border: 0;
+  display: block;
+}
+
+.player-embed.placeholder {
+  padding: 24px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+.player-embed.placeholder b { color: var(--c5); }
+
+/* Timecodes */
+.timecode-list {
+  margin: 24px 0;
+  padding: 16px;
+  background: var(--bg-2);
+  border-left: 3px solid var(--clip-color, var(--accent));
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.timecode-list .tc-row {
+  display: flex;
+  gap: 14px;
+  padding: 4px 0;
+  color: var(--text-dim);
+}
+.timecode-list .tc-row b { color: var(--text); font-weight: 500; min-width: 50px; }
+
+/* ─── CHAYKA ─── */
+.chayka {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--c4);
+  padding: 24px;
+  margin-bottom: 28px;
+  border-radius: 2px;
+}
+
+.chayka h4 {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c4);
+  margin-bottom: 12px;
+}
+
+.chayka-quote {
+  font-family: 'Georgia', serif;
+  font-style: italic;
+  color: var(--text-dim);
+  border-left: 2px solid var(--c4);
+  padding-left: 14px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+
+.chayka-quote .src { display: block; font-size: 11px; color: var(--text-faint); margin-top: 6px; font-family: var(--mono); font-style: normal; }
+
+.chayka p { margin-bottom: 10px; font-size: 14px; line-height: 1.65; }
+
+/* ─── TREY PARKER COMMENT ─── */
+.trey {
+  background: linear-gradient(135deg, rgba(255, 126, 62, 0.06), transparent);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--trey);
+  padding: 24px;
+  margin-bottom: 28px;
+  border-radius: 2px;
+  position: relative;
+}
+
+.trey h4 {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--trey);
+  margin-bottom: 14px;
+}
+
+.trey p { margin-bottom: 10px; font-size: 14px; line-height: 1.65; }
+.trey p strong { color: var(--trey); font-weight: 500; }
+.trey .formula {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--bg-3);
+  padding: 3px 8px;
+  border-radius: 2px;
+  margin: 0 2px;
+  color: var(--trey);
+  letter-spacing: 0.05em;
+}
+
+/* ─── DRAWING SLOT ─── */
+.drawing-slot {
+  border: 1px dashed var(--line);
+  background: var(--bg-2);
+  padding: 24px;
+  margin-bottom: 28px;
+  text-align: center;
+  border-radius: 2px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.drawing-slot::before {
+  content: '◯';
+  display: block;
+  color: var(--text-faint);
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.drawing-slot .label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 6px;
+}
+
+.drawing-slot .hint {
+  font-size: 13px;
+  color: var(--text-dim);
+  max-width: 280px;
+  font-style: italic;
+}
+
+/* ─── DRAWING (filled) ─── */
+.drawing {
+  margin-bottom: 28px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--clip-color, var(--accent));
+  border-radius: 2px;
+  padding: 18px;
+  position: relative;
+}
+
+.drawing-meta {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.drawing-meta .num { color: var(--clip-color, var(--accent)); font-weight: 500; }
+.drawing-meta .author { color: var(--text-dim); }
+
+.drawing img {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #fff;
+  border-radius: 2px;
+  cursor: zoom-in;
+  transition: transform 0.2s;
+}
+
+.drawing img:hover { transform: scale(1.01); }
+
+/* ─── VASYA COMMENT ─── */
+.vasya-comment {
+  background: var(--bg-3);
+  padding: 18px 20px;
+  border-radius: 2px;
+  font-size: 14px;
+  color: var(--text);
+  position: relative;
+  margin-top: 20px;
+}
+
+.vasya-comment::before {
+  content: 'V →';
+  position: absolute;
+  left: -34px;
+  top: 18px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+  .vasya-comment::before { display: none; }
+}
+
+.vasya-comment .placeholder { color: var(--text-faint); font-style: italic; }
+
+/* ─── FOOTER ─── */
+footer {
+  padding: 50px 40px;
+  background: var(--bg-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+footer .meta { margin-top: 12px; color: var(--text-dim); }
+
+/* ─── BUTTONS ─── */
+.close-scene {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 6px 12px;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  margin-top: 30px;
+  text-transform: uppercase;
+}
+
+.close-scene:hover { color: var(--text); border-color: var(--text-dim); }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hero-meta">
+    <span class="pill rec">● REC</span>
+    <span class="pill">Session 02 / 2026-05-01</span>
+    <span class="pill">Vasya Berezin / dir.</span>
+    <span class="pill">Иван Дорн / автор</span>
+    <span class="pill">Album: Dorndom</span>
+  </div>
+  <h1>Дорн<span class="slash">/</span>Чайка <span class="glitch">draft 0.2</span></h1>
+  <p class="tagline">
+    Театральный альбом <strong>Ивана Дорна</strong> в режиссуре <strong>Vasya Berezin</strong>, прочитанный через «Чайку» Чехова. Шесть сценок под шесть треков альбома <strong>Dorndom</strong>. Премьера — Париж. Этот сайт — параллельная партитура: полный текст, музыка, разбор от строчки к строчке, рисунки режиссёра, мост к Чехову, комментарии команды.
+  </p>
+  <div class="hero-stats">
+    <div>сценок<b>5 + 1</b></div>
+    <div>треков альбома<b>10</b></div>
+    <div>место<b>Париж</b></div>
+    <div>команда<b>~30 чел.</b></div>
+    <div>статус<b>разбор</b></div>
+  </div>
+
+  <div class="album-player">
+    <div class="album-player-label">// album / Иван Дорн — Dorndom (Bandcamp) — слушай весь альбом, тыкай на трек</div>
+    <iframe style="border: 0; width: 100%; height: 470px;" src="https://bandcamp.com/EmbeddedPlayer/album=631587381/size=large/bgcol=131317/linkcol=c4ff3e/tracklist=true/transparent=true/" seamless><a href="https://ivandorn.bandcamp.com/album/dorndom">Dorndom by Ivan Dorn</a></iframe>
+  </div>
+
+  <div class="track-mapping">
+    <div class="track-mapping-label">// порядок альбома ≠ порядок сценок — Иван переставил треки драматургически:</div>
+    <table class="mapping-table">
+      <thead><tr><th>#</th><th>трек альбома</th><th>длит.</th><th>→ сценка спектакля</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>Snob</td><td class="mono">5:19</td><td>→ TR.01 Сноб <em>(opening)</em></td></tr>
+        <tr><td>02</td><td>Tic Tac</td><td class="mono">3:24</td><td>→ TR.04 Тик-Так / Передай</td></tr>
+        <tr><td>03</td><td>La Re</td><td class="mono">4:10</td><td class="orphan">⚠ TR.06 — сценки нет</td></tr>
+        <tr><td>04</td><td>Dead Blogger</td><td class="mono">6:15</td><td>→ TR.02 Дед-Блоггер</td></tr>
+        <tr><td>05</td><td>Pereday</td><td class="mono">5:35</td><td>→ TR.04 Тик-Так / Передай</td></tr>
+        <tr><td>06</td><td>Ulichnaya Percussiya</td><td class="mono">4:49</td><td>→ TR.03 Перкуссия</td></tr>
+        <tr><td>07</td><td>Luchshiy drug</td><td class="mono">6:23</td><td>→ TR.03 Лучший Друг</td></tr>
+        <tr><td>08</td><td>Hapkido</td><td class="mono">5:22</td><td>→ TR.05 Хапкидо</td></tr>
+        <tr><td>09</td><td>Deboshir</td><td class="mono">5:38</td><td>→ TR.05 Дебошир</td></tr>
+        <tr><td>10</td><td>432</td><td class="mono">7:49</td><td>→ TR.05 432</td></tr>
+      </tbody>
+    </table>
+  </div>
+</header>
+
+<!-- ─────────── DOCTOR DORN — CHEKHOV CHARACTER ─────────── -->
+<section class="dorn-character">
+  <div class="dc-head">
+    <span class="dc-tag">// Чайка / 1896 / персонаж</span>
+    <h2>Доктор Евгений Сергеевич Дорн</h2>
+    <p class="dc-sub">тот самый Дорн у Чехова, через которого читается весь спектакль</p>
+  </div>
+
+  <div class="dc-grid">
+    <div class="dc-col">
+      <h3>// кто это</h3>
+      <ul class="dc-list">
+        <li><strong>Врач</strong>, ~55 лет. Городской терапевт, теперь полу-отставной. Бывал в Генуе. Скептик, циник, наблюдатель.</li>
+        <li><strong>Фамилия немецкая</strong> — типичный «русский немец», как и сам Чехов любил выводить. Прадед Ивана Дорна — <strong>Эмиль Дорн, австриец</strong>. Иван это сам вписал в сценку «Передай».</li>
+        <li><strong>Друг семьи Сорина</strong>, гость в имении на берегу озера, где разворачивается «Чайка».</li>
+        <li><strong>Бывший роман с Полиной Андреевной</strong> (женой управляющего Шамраева). Слухи: возможно, биологический отец Маши Шамраевой.</li>
+        <li><strong>Поёт романс под гитару</strong> в I акте — <em>«Расскажите вы ей, цветы мои, расскажите вы ей, голубые мои…»</em>. Это первая «песня» в пьесе. <strong>Предтеча Ивана Дорна с гитарой.</strong></li>
+        <li><strong>Единственный взрослый, кто уважает Треплева</strong> и его «новые формы». После провального спектакля Треплева на берегу озера — единственный, кто его хвалит.</li>
+        <li><strong>Произносит финал пьесы.</strong> В IV акте именно он отводит Тригорина и сообщает: <em>«Дело в том, что Константин Гаврилович застрелился…»</em></li>
+      </ul>
+    </div>
+
+    <div class="dc-col">
+      <h3>// почему он = ключ к спектаклю</h3>
+
+      <div class="dc-quote">
+        «Не знаю, может быть, я ничего не понимаю, или сошёл с ума, но пьеса мне понравилась. В ней что-то есть. Когда эта девочка говорила об одиночестве и потом, когда показались красные глаза дьявола, у меня от волнения дрожали руки.»
+        <span class="dc-src">Дорн — Треплеву после провала, I акт</span>
+      </div>
+
+      <p class="dc-text">Доктор Дорн — это <strong>чеховский голос внутри пьесы</strong>. Он один говорит правду — и Аркадиной про её ревность, и Маше про самообман, и Треплеву про талант. Без иллюзий, без гнева, с любовью.</p>
+
+      <p class="dc-text"><strong>В нашем спектакле:</strong> доктор Евгений Дорн и музыкант Иван Дорн — <strong>один и тот же голос через 130 лет</strong>. Один лечил, играл на гитаре, видел провалы новых форм и не отворачивался. Другой ставит спектакль про новые формы, играет на гитаре, поёт, видит провалы и переписывает их в манифест.</p>
+
+      <p class="dc-text"><strong>Финал «Чайки»:</strong> Дорн произносит «Константин Гаврилович застрелился». <strong>Финал нашего спектакля:</strong> Иван Дорн произносит «Совершайте ошибки с удовольствием, не чувствуйте за них ответственность». Это <strong>обратная реплика через век</strong>: вместо смерти — освобождение.</p>
+
+      <div class="dc-quote">
+        «Расскажите вы ей, цветы мои, / Расскажите вы ей, голубые мои…»
+        <span class="dc-src">Романс, который Дорн напевает в I акте — Чехов вписал музыку в пьесу до того, как Иван родился</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── TIMELINE ─────────── -->
+<section class="timeline-wrap">
+  <div class="timeline-header">
+    <h2>// timeline / структура спектакля</h2>
+    <span class="session">click track to expand</span>
+  </div>
+
+  <div class="timeline">
+    <div class="track-label track-1" onclick="openScene('snob')"><span class="num">TR. 01</span><span class="name">Сноб</span><span class="meta">opening / meta-DAW</span></div>
+    <div class="track-clip track-1" onclick="openScene('snob')"><div class="clip-content"><div class="clip-title">«Я полезный человек!» <span class="sub">— куплет в петле, метафора DAW</span></div><div class="clip-tags"><span>2:25</span><span>3:22 ↻</span><span>4:23</span></div></div></div>
+
+    <div class="track-label track-2" onclick="openScene('ded')"><span class="num">TR. 02</span><span class="name">Дед-Блоггер</span><span class="meta">comedy / vignettes</span></div>
+    <div class="track-clip track-2" onclick="openScene('ded')"><div class="clip-content"><div class="clip-title">Путь к басс-гитаре <span class="sub">— чёрно-белая комната + красный</span></div><div class="clip-tags"><span>3:41 → ванная</span><span>opt. 1 / 2</span></div></div></div>
+
+    <div class="track-label track-3" onclick="openScene('perc')"><span class="num">TR. 03</span><span class="name">Перкуссия / Лучший Друг</span><span class="meta">heartbreak / 2019</span></div>
+    <div class="track-clip track-3" onclick="openScene('perc')"><div class="clip-content"><div class="clip-title">Фонарики в партере <span class="sub">— костёр, простыня, аудиозапись</span></div><div class="clip-tags"><span>УМПА_УМПА</span><span>аудиозапись 2019</span></div></div></div>
+
+    <div class="track-label track-4" onclick="openScene('tiktac')"><span class="num">TR. 04</span><span class="name">Тик-Так / Передай</span><span class="meta">core / Эмиль Дорн</span></div>
+    <div class="track-clip track-4" onclick="openScene('tiktac')"><div class="clip-content"><div class="clip-title">Бабушка / Внук / прадед-немец <span class="sub">— главный мост к Чехову</span></div><div class="clip-tags"><span>светофор</span><span>Эмиль Дорн</span><span>Перминова</span></div></div></div>
+
+    <div class="track-label track-5" onclick="openScene('hapkido')"><span class="num">TR. 05</span><span class="name">Хапкидо / Дебошир / 432</span><span class="meta">finale / triple</span></div>
+    <div class="track-clip track-5" onclick="openScene('hapkido')"><div class="clip-content"><div class="clip-title">Баррикады, копы, 432 герц <span class="sub">— зал убирает за собой</span></div><div class="clip-tags"><span>2:45 МАЖОР</span><span>Иван-балерина</span><span>finale</span></div></div></div>
+
+    <div class="track-label track-6" onclick="openScene('lyare')"><span class="num">TR. 06</span><span class="name">Ля рэ</span><span class="meta">tba / open</span></div>
+    <div class="track-clip track-6" onclick="openScene('lyare')" data-disabled="true"><div class="clip-content"><div class="clip-title" style="color:var(--text-faint);">не дописана <span class="sub">— место Vasya внутри пьесы Дорна</span></div><div class="clip-tags"><span>tbd</span></div></div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 01 СНОБ                                 -->
+<!-- ═══════════════════════════════════════ -->
+<section class="scene track-1" id="scene-snob">
+  <div class="scene-head">
+    <span class="scene-num">// TR.01</span>
+    <h2 class="scene-title">Сноб</h2>
+    <span class="scene-time">opening / meta-DAW</span>
+  </div>
+  <p class="scene-tagline">«Зритель — это я. Актёры — это я.» Сцена-как-DAW. Метафора работы над альбомом в компьютере.</p>
+  <span class="source-link">оригинал / 03_text/01_Snob_Stsenka.pages</span>
+
+  <!-- AUDIO -->
+  <div class="bc-tracks">
+    <a class="bc-track" href="https://ivandorn.bandcamp.com/track/snob" target="_blank" rel="noopener"><span class="num">альбом 01</span> Snob <span class="dur">5:19</span> <span class="ext">↗ bandcamp</span></a>
+  </div>
+
+  <div class="scene-grid">
+    <div class="col col-left">
+      <h3>// текст / партитура — от строчки к строчке</h3>
+      <div class="partitura">
+
+<p style="color:var(--accent); font-weight: 500;">ЗРИТЕЛЬ — Это я!<br>Актёры — это я!</p>
+
+<p>Музыка — от ситуации на сцене!</p>
+<p>Банду раскрыть больше…</p>
+<p>Каждый момент должен быть очень чётким, в том числе переходов.</p>
+<p>Ржачки есть, но нужны разные подходы!</p>
+<p>РЕклама может быть на экране, как единственный намёк на цифровой мир…</p>
+<p>Каждый выход актёра и каждая мысль должна быть осмысленна. Иначе можно потерять вселенную. Всё должно быть так или иначе связано.</p>
+
+<div class="dorn-note">Ниже сцена — Метафора работы над альбомом в компьютере. Редакция записи и чистка аудио дорожек.</div>
+
+<h4>Начало!!! СНОБ</h4>
+<p>Вступление и раскрытие кулис начинается именно под этот отрезок в СНОБЕ… <strong>2:25!</strong> ТЕ само звучание СНОБА будет адаптировано.</p>
+<p>* КУСОК этот начинается на 2:25 — «Я полезный человек!». Звучит повторяясь и не останавливаясь.</p>
+
+<p>Музыка, звучит хор «АААААУУУВААА». Кулисы разъезжаются. Слева — музыканты. Справа — Хор. Софиты в стиле Доблестного Вступления — ФАНФАРО-интрижного. Контровой свет на Дорнабанду в свободных позах на диване и стульях. Они не шевелятся. Каждый по очереди выходит на авансцену в силуэте, замирает, вслушивается. Так представляется банда — каждого члена в силуэте по очереди. После выхода садится. Последним выходит <strong>Сурен</strong>. Вслушивается и через время щелкает со взмахом руки вверх.</p>
+
+<p><em>Музыка останавливается. Свет дежурный. Эффект неудавшегося вступления.</em></p>
+
+<div class="dialog">
+<p>— Вы слышите? Стреляет где-то на входе в эту часть.</p>
+<p>— Надо тише Хор сделать. На 2 децибела опустить!</p>
+</div>
+
+<p>Хор стоит на лестнице, ступени пронумерованы. Спускается со ступени «4» на ступень «2», цыкая.<br>
+Снова звучит вступление на 2:25. Свет работает как Праздник-открытие, фанфарный вайб. Сцена становится художественной. Хор поёт тише. Сура щелкает рукой вверх.</p>
+
+<p><em>СТОП. Всё снова в дежурном варианте. Без музыки и света.</em></p>
+
+<div class="dorn-note">Отныне подобные переключения в этой сцене будут происходить КАЖДЫЙ РАЗ, когда включается или выключается музыка. По щелчку!</div>
+
+<div class="dorn-note">Весь диалог ниже — между Дорнабандой</div>
+
+<div class="dialog">
+<p>— НЕ понимаю! У меня уже уши замылились!</p>
+<p class="stage">Сура садится на диван.</p>
+<p>— Давай чуть Хор фильтранем?</p>
+</div>
+
+<p>Лёша встаёт с дивана и щёлкает. Возле Хора загорается красная квадратная лампочка с буквой <strong>S — solo</strong>. Свет только на Хор. Хор поёт «АААААУУУУААААААА, ТАМ МЕНЯ ЖДУУУУУУУТ». Лёша с авансцены жестом меняет «форманто» — Хор меняет звук с «АААА» на мычащий обиженный бык «МУУУ». <strong>ЩЕЛЧОК. СТОП ХОРА.</strong></p>
+
+<div class="dialog"><p>— НАдо потюнить, ребзи!</p></div>
+
+<p>С дивана к Хору подскакивает <strong>Гнев</strong>. Жестами включает/выключает участников хора по одному или по два. «АААААА», «МУУУУУУ», нота — выше, тише… Поднимает/опускает со ступени на ступень. Левее — правее. Одного из Хоровиков удаляет из состава. Эта сцена «Настройки Хора» сопровождается художественным светом, то светит, то отключает лучи над теми, кто поёт/не поёт. Хор готов и слаженно звучит акапелла. <strong>СТОП.</strong> Лампочка S исчезает. Гнев возвращается к Дивану.</p>
+
+<div class="dialog"><p>— А ну ребзи. СЛуханите!</p></div>
+
+<p>ЩЕлчок! МУЗЫКА, СВЕТ, ПРАЗДНИК! Буквально 5 сек… <strong>СТОП.</strong></p>
+
+<div class="dialog"><p>— Слышишь? Всё равно что-то стреляет!!</p></div>
+
+<p><strong>Левани</strong> лежал на спинке Дивана, в той же позе берёт телефон и начинает на грузинском говорить. Банда поворачивает голову, ждёт чтоб заткнулся. Левани понимает что мешает, уходит за кулисы, поздравляя кого-то с днём рождения.</p>
+
+<div class="dialog"><p>— А может Гитара? А ну !!! Давай оставим чисто гитару сейчас?</p></div>
+
+<div class="dorn-note">В сцене ниже мы начинаем над каждым героем зажигать лампочки буквы S, которые будут работать как Cast — в фильме снимались.</div>
+
+<p>Сурен встаёт с Дивана, идёт к гитаре на подиум. Музыканты что прежде стояли на нём (похожие на оригинал Дорнабанды) разбегаются за кулисы. Сура достигает инструмента. Играет свою партию.</p>
+
+<div class="dorn-note">В ролях «СУРЕН ТОМАСЯН». Потом туда же отправляется ГЮнтер «ГЮНТЕР», следом — Гнев «ГНЕВ», Леван «ЛЕВАНИ» — все музыканты. Кроме Ивана.</div>
+
+<p>На авансцену выходит <strong>ИВАН</strong>. В контровом свете. Он просто слушает. <strong>«ИВАН».</strong> Жестом включает то один, то другой инструмент сразу же загорается луч и красная кнопка S. Это продолжается пока на Ивана тоже не падает луч света сверху. Он поворачивается в зал и говорит:</p>
+
+<div class="dialog">
+<p>— Ребзи! Я уже вижу этот театральный зал, заполненный теми, кто проникся каждой нотой нашего альбома. Жалко, что этот конкретно кусок такой короткий в этом треке. Но ничё! Дома Переслушают…</p>
+</div>
+
+<p>Загорается свет над залом, показывая что зал заполнен и лица напротив. Иван продолжает:</p>
+
+<div class="dialog">
+<p>— …И все так близко! И мы вместе. Качаем под грув. Боюсь правда я просру как басист…</p>
+<p>— Ничё! Тебе простят…! — один из банды.</p>
+</div>
+
+<p><em>СТОП.</em></p>
+
+<div class="dialog">
+<p>— Ребята, я не знаю, честно. Мне уже хочется переписать вокалы… — говорит Иван!</p>
+<p>— Значит надо пойти и ПОТЯНУТЬ ЛЯСЫ И потом вернуться и сразу сначала и до КОНЦА И послушать!</p>
+<p>— Погнали!</p>
+</div>
+
+<p>Свет переключается на уголок на сцене, задекорированный под черепичную крышу Дома. Тишина и звук Леса, ветра и птиц. Слышно как к Крыше-курилке приближаются невнятные голоса. Над крышей загорается надпись <strong>«НАд спектаклем работали»</strong>. Это Дорнабанда сходится к месту. ПРИЧЕМ, пришли все, кто задействован в концерте — вся труппа актёров, звук, свет, весь продакшн. Курят, обсуждают громко и неразборчиво.</p>
+
+<p>Вдруг «ДАВАЙТЕ ЗАТКНЕМСЯ НА 1 МИНУТУ!» — кричит один. Резко все замолкают. Слушают. РЕАЛЬНУЮ МИНУТУ слушают и курят. Молчит всё. Даже птицы с ветром и деревьями. Слышно как кашляет зал, кто-то что-то выкрикивает. ТИШИНА… Потом снова появляются звуки природы. «Ну чё, пошли дальше ковырять дорожки!»</p>
+
+<p>Все на курилке потихоньку тушат сигареты и возвращаются на свои посты. Одними из первых на свой пост возвращается Дорнабанда. Начинает играть уже обычное-как-на-записи вступление СНОБА вместе с бассом. К Микрофону в центре зала подходит <strong>ПАХАТАМ «ПАХАТАМ»</strong>, который тушит сигарету последним и говорит: «ДАМЫ и Господа! Мы так долго ждали! И вот мы здесь! Дорнабанда в здании! Встречайте…!»</p>
+
+<h5>// ЗВУЧИТ ПЕСНЯ СНОБ</h5>
+
+<div class="dorn-note">в середине песни, после одного из слов «Стоп», который есть в треке на 3:22, происходит глюк и музыканты с танцорами замыкаются в петле на одной фразе:</div>
+
+<div class="verse">
+<span class="label">3:22 / loop / iconic moment</span>
+«не Иван Дорн — Иван Клоун<br>
+Не Иван Дорн — Иван Клоун<br>
+Не Иван Дорн — Иван Клоун…»
+</div>
+
+<p><em>СТОП</em></p>
+
+<div class="dialog">
+<p>«Сорри ребзи, забыл с петли снять» — кричит Лёха со звуковой.</p>
+<p>«Норм! А по звуку всё окей вам ща? НЕ стреляет?»</p>
+<p>«НЕТ!» — отвечает Лёха.</p>
+<p>«Утверждаем? КОМАНД С?»</p>
+<p>«КОМАНД С!!!»</p>
+<p>«Стой! Сохрани как новый проект, на всякий случай!!»</p>
+<p>«СДЕЛАНО!»</p>
+</div>
+
+<p>… <strong>продолжается куплет!!</strong></p>
+
+<div class="dorn-note">этот абзац может озвучивать закадровый голос, звучащий из динамика и читающий сценарий параллельно с происходящим на сцене. Это если усилить СЮР. (ОПЦИЯ)</div>
+
+<div class="dorn-note">— во время исполнения песни на сцене появляется хореография! СнобЫ, чьи утончённые движения превращаются в танец, выходят то из-за кулис, то из дверей партера, подсвеченные и несущие свою СНобскую роль. Они все сходятся на сцене и танцуют уже вместе.</div>
+
+<p>В конце песни на <strong>4:23</strong> звучит музло без текста в два раза медленнее…</p>
+
+<p>На этом куске Снобы выстраиваясь небольшой кучкой в определённом углу сцены образуют кружок поэтов. И тут Либо Иван, либо кто-то из СНОБОВ читает следующие строки:</p>
+
+<div class="verse">
+<span class="label">4:23 / poetry of snobs / part 1</span>
+Тонкий вкус, особый взгляд, жесты в воздухе парят.<br>
+Говорят, аристократы даже рядом не стоят.<br>
+Да попробуй-ка постой возле статуи такой…<br>
+В ней Осанка натянулась не струной а тетивой.<br>
+Чётко взвешен каждый слог, диалог как монолог!<br>
+Ни прибавить ни добавить — в любом топике знаток.<br>
+Сноб — продукт цивилизаций, иерархии закон!<br>
+Есть гора? Надо подняться! Усадить себя на трон.<br>
+Низким классом быть не классно, если есть высокий слой.<br>
+Единицам лучше спиться, когда знаешь: «ниже — ноль.»<br>
+В такой, значится, системе, будут перья на распах<br>
+И<br>
+Лучше ставить под сомнение чьё-то мнение и размах.<br>
+Где риторика не в кассу, где корона напрокат…
+</div>
+
+<div class="verse">
+<span class="label">poetry of snobs / part 2 / manifesto</span>
+Сноб как раз подскажет массам что не так у них и как…<br>
+«здесь прекрасен, там безвкусен, здесь шедевр, тут — кошмар»<br>
+Если сами вы не в курсе, есть культурный санитар<br>
+Сноб — опасный собеседник, ядовит, токсичен, груб…<br>
+Я бы так его отметил — лакмус социальных групп.<br>
+Или — наш «преподаватель», фильтр элит от дураков,<br>
+Дверь в круги аристократий, мудозвонов воспитатель,<br>
+недостатков отражатель, средство общества от пятен или<br>
+снОбов от снобОв.<br>
+Их пускай не судят криво! В мире важен каждый слой.<br>
+Все мы в чём-то уязвимы, примитивны, нетерпимы,<br>
+<strong>Но, лишь тот непобедимый, кто смеётся над собой.</strong>
+</div>
+
+<p style="text-align: center; color: var(--text-dim); font-style: italic;">СНобы вяло аплодируют… ГАснет свет!</p>
+
+      </div>
+
+      <div class="timecode-list">
+        <div class="tc-row"><b>2:25</b> кулисы открываются, «Я полезный человек!»</div>
+        <div class="tc-row"><b>3:22</b> петля «Иван Клоун» (сознательный сбой)</div>
+        <div class="tc-row"><b>4:23</b> музло ×2 медленнее, поэты-снобы читают стихи</div>
+      </div>
+    </div>
+
+    <!-- COL RIGHT -->
+    <div class="col col-right">
+
+      <h3>// чайка / параллель</h3>
+      <div class="chayka">
+        <h4>I акт «Чайки»: Треплев открывает спектакль</h4>
+        <p>Треплев на берегу озера показывает «новые формы». Заречная играет душу мира. Аркадина срывает показ смехом. Треплев разрушает декорации и убегает.</p>
+        <div class="chayka-quote">«Это что-то декадентское… Костя, не сердись, серьёзно. Это претензия на новые формы…»<span class="src">Аркадина — I акт</span></div>
+        <p><strong>У Дорна:</strong> «новые формы» = метафора DAW (Сцена = редактор Logic Pro). Лестница Хора с пронумерованными ступенями = ступени громкости. Лампочка S = Solo button. Гнев дирижирует Хором как фейдером.</p>
+        <p>Провал Треплева переписан как <strong>сознательная петля «Иван Клоун»</strong> на 3:22. Сбой техники = манифест клоунады. Треплев у Чехова сходит с ума от провала — Иван превращает провал в приём.</p>
+        <p>Финальный стих снобов — <em>«лишь тот непобедимый, кто смеётся над собой»</em> — это и есть выход, которого Треплев не нашёл.</p>
+        <div class="dorn-echo">У Чехова после провального спектакля Треплева на берегу озера именно <strong>доктор Дорн</strong> идёт за ним, останавливает, говорит: <em>«Не знаю, может быть, я ничего не понимаю, или сошёл с ума, но пьеса мне понравилась. В ней что-то есть»</em>. <strong>В нашем спектакле эту фразу произносит сам Иван — себе же, через петлю «Иван Клоун».</strong> Иван Дорн = доктор Дорн, который оправдывает Треплева перед самим собой.</div>
+      </div>
+
+      <h3>// комментарий</h3>
+      <div class="trey">
+        <h4>opening number / meta-self-aware</h4>
+        <p>Okay, listen. Это <strong>opening number вашего мюзикла</strong>. Не первая сцена пьесы — а opening number. Разница: opening number устанавливает <strong>правила игры мира</strong>. И вот что я вижу:</p>
+        <p><strong>1. Self-awareness как жанровый замок.</strong> «Зритель — это я / Актёры — это я» — это вам не «декорация представляет вид на озеро». Это <span class="formula">break the 4th wall в первой строчке</span>. Как «You and Me (But Mostly Me)» из Book of Mormon — мы сразу знаем, что нас разводят, и нам это нравится.</p>
+        <p><strong>2. Структура сцены = структура комедии.</strong> Музыка → стоп → диалог банды → музыка → стоп → диалог. Каждый «стоп» = <span class="formula">comedy beat</span>. Это Seinfeld. Это South Park. Это Парижский шансон в исполнении бухой Дорнабанды. Это работает.</p>
+        <p><strong>3. «Иван Клоун» в петле на 3:22 — IT'S YOUR MOMENT.</strong> Серьёзно. Это <strong>self-deprecation как weapon</strong>. У Треплева провал убивает — у Ивана провал в петле становится манифестом. <span class="formula">Heartbreak built into the joke</span>. Это формула Six the Musical: «I'm gonna own my own future, mama!»</p>
+        <p><strong>4. Финальный монолог снобов</strong> — «лишь тот непобедимый, кто смеётся над собой» — это <strong>moral of the opening</strong>. У Чехова Треплев не смеётся над собой — он стреляется. У Ивана Иван-Клоун смеётся первым. <span class="formula">comedy = survival</span>.</p>
+        <p style="margin-top: 14px;"><strong>Что я бы тронул:</strong> Сюрный вариант с закадровым голосом, читающим сценарий параллельно — это <strong>dangerous</strong>. Может убить spontaneity. Не делайте до того, как соберёте сцену по-простому.</p>
+        <p><strong>Жанр:</strong> <span class="formula">comedy</span> + <span class="formula">stylish</span> + <span class="formula">show</span>. Heartbreak в подложке. Stay disciplined.</p>
+      </div>
+
+      <h3>// рисунок / vasya</h3>
+      <div class="drawing">
+        <div class="drawing-meta"><span class="num">drawing 01 / snob</span><span class="author">— Vasya Berezin</span></div>
+        <img src="assets/drawings/01_snob.jpg" alt="Сноб — рисунок Vasya: рамка-сцена с надписью DORN, лампочки-софиты, банда и хор внизу">
+      </div>
+
+      <div class="vasya-comment">
+        <span class="placeholder">[ Здесь будет твой комментарий: что обозначает рисунок, что в сцене главное визуально, что критично донести Крымову. ]</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="close-scene" onclick="closeScene('snob')">[ x ] закрыть</button>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 02 ДЕД БЛОГГЕР                          -->
+<!-- ═══════════════════════════════════════ -->
+<section class="scene track-2" id="scene-ded">
+  <div class="scene-head">
+    <span class="scene-num">// TR.02</span>
+    <h2 class="scene-title">Дед-Блоггер</h2>
+    <span class="scene-time">comedy / vignettes</span>
+  </div>
+  <p class="scene-tagline">«Мой путь к басс-гитаре через преграды современностИ. Сцена без слов. ВНачале было слово, а до слова была мысль.»</p>
+  <span class="source-link">оригинал / 03_text/02_Ded_blogger.pages</span>
+
+  <div class="bc-tracks">
+    <a class="bc-track" href="https://ivandorn.bandcamp.com/track/dead-blogger" target="_blank" rel="noopener"><span class="num">альбом 04</span> Dead Blogger <span class="dur">6:15</span> <span class="ext">↗ bandcamp</span></a>
+  </div>
+
+  <div class="scene-grid">
+    <div class="col col-left">
+      <h3>// текст / партитура — от строчки к строчке</h3>
+      <div class="partitura">
+
+<h5>// ОПЦИЯ 1</h5>
+
+<p>Комната, простая мебель без деталей. Всё ЧЕРНО БЕЛОЕ. Цвета нет никакого кроме Чёрного и белого. Герой — с отбеленным лицом, в чёрных штанах и белой рубашке. Стена, кресло, стул, маленький стол, ковер — всё чёрно-белое. Герой смотрит вниз задумавшись. Актёр в чёрном комбинезоне зажигает над головой Героя лампочку. Из потолка вылезает кокон. Падает. Из него производстает <strong>женщина в красном</strong>. Разворачивает шёлковое полотно красного цвета — на нём нарисована <strong>красная Басс-гитара</strong>.</p>
+
+<p>Вдали на сцене появляется она — такая же. Красная басс-гитара под лучом света. Жестом женщина благословляет: «ВСТАНЬ И ИДИ». Герой встаёт, идёт к ней. Прямо перед взятием выбегает ребёнок: «ПАПА! Смотри что я сегодня на танцах выучил.» Звучит музыка. Дочь танцует Герою танец и уходит. Герой возвращается к гитаре. Идёт по беговой дорожке — никуда не продвигаясь.</p>
+
+<h5>// препятствия</h5>
+
+<p>Справа появляется актёр, звенящий в колокол: <em>«Земля плоская. Все доказательства очевидны! Смотрите всем!»</em>. Герой отклоняется к нему. Луч над гитарой тускнеет. Герой слушает про плоскоземелье.</p>
+
+<p>Появляется новый актёр с «cowbell»: <em>«Новый вирус разражается! Италия вымирает, Вакцина не спасет человечество. Апокалипсис уже начался!»</em></p>
+
+<p>Удар в Гонг за кулисами: <em>«Тайный заговор иллюминатов раскрыт. Дьявольская частота 440 герц поражает человеческий мозг. Это уже началось!»</em> Герой уходит за кулисы.</p>
+
+<p>За кулисами тихий безостановочный словесный пассаж. Женщина в красном достаёт пистолет, отправляется за кулисы. <strong>Выстрел! ОДин, второй, треетий…</strong> Герой и женщина возвращаются на сцену. Женщина показывает на гитару, она светится тускло. Герой идёт. Возле него — музыкант с гитарой и актёр (синтезатор и микрофон): <em>«ПОджемим?»</em>. Импровизация. Массовка работников сцены в комбинезонах танцует. Появляется женщина в красном и выдёргивает все шнуры из сетапа музыкантов, разгоняет толпу струёй CO2 или огнетушителя. Все разбегаются.</p>
+
+<h5>// телефонная будка</h5>
+
+<p>Герой направляется к гитаре. Выскакивает <strong>телефонная будка красного цвета</strong>. Звонок.</p>
+
+<div class="dialog">
+<p>— «Алло!»</p>
+<p>— «Добрый день! Хотели бы вам предложить новую красную Басс-гитару цвета <strong>АЛЫХ ПАРУСОВ</strong> с подписью <strong>Фарелла Уильямса</strong>, с обновлённой 5-ой струной, более утончённым грифом, специально под ваш большой палец. Буквально в два клика. Если закажете сейчас, сумма будет <strong>29.99% ДЕШЕВЛЕ!»</strong></p>
+</div>
+
+<p>Герой получает инструкцию. Голос начинает кричать от ужаса. Гудки. На заднем плане женщина в красном тащит кричащую женщину с телефоном.</p>
+
+<p>Снова звонок:</p>
+
+<div class="dialog">
+<p>— «АЛЛО! Ты хоть когда-нибудь мне перезвонишь? Ты как будто специально меня игнорируешь!» — голос знакомый.</p>
+<p>— «ДА да! Я ТУТ!» — отвечает герой.</p>
+<p>— «Что ты тут? Где ты? Я просила тебя забрать ребёнка! Сейчас звонят из школы, говорят что ИВАНА никто не забрал и он сидит в учительской. Теперь я должна всё бросить и ехать за ним. Я блядь тебя попросила. Ещё и два раза перед этим напомнила. Ты, блядь, жопой слушаешь, как всегда!»</p>
+<p>— «БЛЯЯЯЯХА муха! Я забыл!» — отвечает Герой.</p>
+</div>
+
+<p>Короткие гудки. Герой выходит из будки и натыкается на собственную супругу с сыном за руку. Вручает молча сына отцу-Герою. Герой садит сына, вручает конфету, разворачивается к басс-гитаре, которая в другом месте маячит в лучах света.</p>
+
+<h5>// бой за гитару</h5>
+
+<p>Он идёт. Под лучами появляются ещё <strong>три Басс-гитары другого цвета</strong>. Представители этих гитар в костюмах соответствующего цвета. Герой не понимает за какой идти. Сын: <em>«Давай поиграем!»</em> — и показывает джойстик от плейстейшн. Они садятся в глубине сцены лицом к зрителю. На авансцене в позе бойцов из <strong>Мортал-Комбата</strong> готовятся к бою: слева — женщина в красном, справа — представитель другого цвета. Герой и мальчик управляют битвой джойстиками. Битва за выживание с приёмами карате, нунчаками, Мортал-Комбата и Джеки-Чановщины приводит к тому, что актриса в красном купальнике вонзает нож в последнего из живых соперников. Бассы соответствующего цвета исчезают по мере поражения «цветного» противника.</p>
+
+<p>Победительница выпрямляется, окровавленная, грозно шагает к Басс-гитаре, но та исчезает со сцены и появляется в руках у кого-то из зрителей. Луч направляется на счастливчика. Туда направляется женщина в красном забирать. Гитару забирают и несут на сцену. Возле кресла, за которым сидит мальчик, оказывается <strong>Маг в Чёрном Костюме</strong>. Накидывает ткань на кресло, резко сдёргивает — там Юрий ВДудь. <em>«Сколько ты зарабатываешь?»</em> — спрашивает героя. Герой пытается собраться, но женщина в красном выходит на поле с футбольным мячом, начинает жонглировать перед Юрой. Юра (фанат футбола) встаёт и направляется за мячом за кулисы. <em>«ПАС»</em> — просит ВДудь.</p>
+
+<h5>// магазин</h5>
+
+<p>Снова внимание на Герое — ищет басс-гитару. Она на стойке. С ценником на грифе и возле неё — известный музыкант, который берёт её в руки раньше, чем Герой. Появляется продавец-консультант: рассказывает про гитару в традициях магазина на диване. Музыкант говорит, что покупает её. Герой даже не успевает понять — Басс-гитара уносится за кулисы в руках другого владельца. Герой падает обратно в кресло. На сцене женщина в красном недовольно цыкает, показывает на красный бас, который уже на потолке висит. Жестом: <strong>«Валяй!»</strong> Скрещивает руки.</p>
+
+<p>Появляются работники сцены в чёрных комбинезонах с разными лестницами и приспособлениями. Герой свайпает варианты сидя в кресле. Свайпает влево-вправо. Женщина в красном нервно достаёт сигарету. Актёр в зелёном костюме держит Удочку, проговаривает рекламный лозунг и пропевает джингл (как реклама ТАКСИ в 2000-х на радио). Герой пытается смахнуть, но появляется экран с бегущей строкой рекламы и циферблат с обратным отчётом в 20 сек.</p>
+
+<p>По истечении 20 секунд появляется <strong>ФОКУСНИК</strong>. Просит зрителя назвать любое слово. Интригует. Идёт фокус (<strong>@pavelBah_magic</strong>). Фокусы и чудеса венчаются тем, что (например) вместо исчезнувшего на сцене волонтёра-зрителя появляется женщина в красном и смахивает фокусника.</p>
+
+<p>После регистрации (в интернет-магазин — имя, фамилия, имэйл, <strong>Shwu&659_?/@outlook.org</strong>, регистрация не получается, маринуют зрителя с номером телефона и адресом)) — луч начинает прерываться, стробить, голос агента поздравляет с приобретением. Женщина в красном устанавливает лестницу прямо под басс-гитарой. Лестница улетает то в одну то в другую сторону. Один из работников держит табличку с <strong>значком неработающего WIFI</strong>. Сеть прерывается. Лестница окончательно устанавливается. Женщина приглашает Героя сделать прыжок. <em>Барабанная дробь!!!…</em> Герой допрыгивает и повисает с гитарой в воздухе.</p>
+
+<h5>// два варианта разрешения</h5>
+
+<p><strong>Вариант 1.</strong> Они вместе опускаются на сцену. Герой идёт с бассом в кресло, садится, осматривается. Чисто — никто не отвлечёт. Но на голову падает кирпич — Герой отключается. <em>Начинается Трэк.</em></p>
+
+<p><strong>Вариант 2.</strong> Герой повисает на басс-гитаре и начинается трэк. Раскачивается, выполняет трюки воздушных гимнастов на тросах. Возможны другие цвета бас-гитар в воздухе — художественный номер.</p>
+
+<h5>// ОПЦИЯ 2</h5>
+
+<div class="dorn-note">Все перемещает фокусник. Превращает басс-гитару в просто гитару или надувную гитару. Или в продукт <strong>Тинейдж инжиниринг</strong>. Герой сидит играет на нём. Каждый раз гитара возвращается с женщиной в красном — метафора «Концентрации на поставленной Цели», а фокусник усложняет путь магией и превращениями.</div>
+
+<div class="dorn-note">ИЛИ — Герой идёт по беговой дорожке к бассу, не продвигаясь. Мимо — символы Отвлекающих Вещей: Нотификации, Будильник, СМСка, НОВОСТЬ, КОНТРАКТ, Биллборд со мной, Вопросы прохожих: Надо мотык отремонтировать, Надо одолжить денег, Надо в фильме сняться… Дорожка поднимается вверх. Рюкзак, ветер в лицо, листья, снег, дождь… Восход на гору. Везде противостояние женщины в красном и фокусника. Полицейский, ваши документы, Качалка с пацанами, Дудь с вопросом «А сколько ты зарабатываешь?»</div>
+
+<h5>// принципы постановки</h5>
+
+<p>* Лампочка накаливания над головой, которая загорается тогда, когда мне нужно…<br>
+* Слайдоскоп<br>
+* Волчок, крутящийся и падающий по щелчку.<br>
+* <strong>Никакого диджитала в решениях…</strong><br>
+* Работники сцены в чёрных комбинезонах, как решение смены декораций и оживления мизансцены.</p>
+
+<h5>// 3:41 — ванная (вторая часть)</h5>
+
+<p style="color: #b0d4ff; font-style: italic;">Я — Иван Дорн — оставляю своё место с бандой на подиуме (тот всё это время в стороне от центра сцены) — иду по сцене в другую часть декора, где меня ждёт камера моб. телефона на стойке с круговой подсветкой и декором под ванную комнату. Тянем сюжет на длинну всей второй части «Деда Блоггера». Я сажусь напротив смартфона и смотрю в камеру (телефона?), моё лицо транслируется на экране телевизора, который позади героя. Телевизор смотрит на зрителей. Я в нём пожилой пою: <strong>«СТало быть жизнь повысила скорость!»</strong>, а позади меня — Женщина в красном, в возрасте — седовласая, как и я, снимает с себя красные вещи, смотрится в зеркало, снимает купальник и ложится в ванную. Ванная полна пены, идёт пар, она наслаждается! Рядом полка: Мыльница, парфюм, зеркало, ФЕН. ДОпевая песню я встаю, подхожу к фену, включаю его в розетку и бросаю в ванную. Искры, Волосы дыбом, соответствующая реакция женщины…</p>
+
+<p style="color: #b0d4ff; font-weight: 500;"><strong>СВЕТ В ЗАЛЕ ГАСНЕТ ПОЛНОСТЬЮ…</strong></p>
+
+<p>Происходит эффект выбитых пробок в трансформаторе…</p>
+
+<p><strong>Переход к Уличной Перкуссии без света…</strong></p>
+
+      </div>
+
+      <div class="timecode-list">
+        <div class="tc-row"><b>0:00</b> чёрно-белая комната, кокон, красная гитара</div>
+        <div class="tc-row"><b>~1:30</b> препятствия (плоскоземля, апокалипсис, иллюминаты)</div>
+        <div class="tc-row"><b>~2:30</b> телефонная будка, сын, Юрий Дудь, бой</div>
+        <div class="tc-row"><b>3:41</b> ванная, фен, свет гаснет</div>
+        <div class="tc-row"><b>end</b> переход к Уличной Перкуссии</div>
+      </div>
+    </div>
+
+    <div class="col col-right">
+
+      <h3>// чайка / параллель</h3>
+      <div class="chayka">
+        <h4>II / III акт: Тригорин и беллетристика</h4>
+        <p>Тригорин одержим литературой, не может остановиться писать. Жалуется Нине: «Я никогда не любил себя… Заставляют писать о холере, о мужике, поэта представлять…»</p>
+        <div class="chayka-quote">«Я и пейзажа не могу описать без того, чтобы не вспомнить, что у горлышка от разбитой бутылки блестит, как звезда…»<span class="src">Тригорин — II акт</span></div>
+        <p><strong>У Дорна:</strong> Герой одержим басс-гитарой, мир бомбардирует его рекламой, плоскоземлем, апокалипсисом, Юрием Дудем «сколько зарабатываешь». <strong>Тригорин 2026 = потребитель цифрового шума</strong>.</p>
+        <p>Финал — фен в воду = «Тригорин в собственной ванной». У Чехова он не может остановиться писать; у Ивана он не может остановиться скроллить. Финал — короткое замыкание, выбитые пробки, темнота.</p>
+        <div class="dorn-echo">У Чехова <strong>доктор Дорн</strong> — единственный, кто говорит Тригорину правду: <em>«Только то прекрасно, что серьёзно»</em>. И о его книгах: <em>«Не могу читать. Стыдно»</em>. <strong>В нашем спектакле</strong> голос правды звучит как <strong>звонок жены</strong>: «Ты, блядь, жопой слушаешь, как всегда!». Тригорин 1896 + жена 2018 = один и тот же удар реальности по творцу-самозванцу.</div>
+      </div>
+
+      <h3>// комментарий</h3>
+      <div class="trey">
+        <h4>vignette structure / pure comedy</h4>
+        <p>Это <strong>vignette comedy</strong>. Не сюжетное повествование, а <strong>nested gags</strong>. Каждое препятствие = self-contained sketch. Это South Park-style structure: главный конфликт (хочу басс-гитару) проходит через серию absurd vignettes, каждая со своей кульминацией.</p>
+        <p><strong>Что работает идеально:</strong></p>
+        <p>1. <strong>Iconic objects.</strong> Чёрно-белая комната + красная гитара + женщина в красном = <span class="formula">visual rule</span> установлен в первой сцене. Любое цветное появление = событие. Это Sin City structure для театра.</p>
+        <p>2. <strong>Юрий Дудь «сколько ты зарабатываешь?»</strong> — это <span class="formula">jackpot moment</span>. Иван попал. Это и есть Тригорин 2026 года: журналист спрашивает у художника про деньги. Если французская публика не знает Дудя — нужен subtitle/визуал, ИНАЧЕ jokes lost.</p>
+        <p>3. <strong>Фарелл Уильямс с гитарой алых парусов с пятой струной</strong> — это уровень <span class="formula">Book of Mormon shock-funny</span>. Не выкидывайте.</p>
+        <p>4. <strong>Маг в Чёрном Костюме</strong> — он <strong>идеально не нужен</strong>. То есть появляется ниоткуда, превращает кресло в Дудя, исчезает. Это comedy of arbitrariness. Don't explain him. Ever.</p>
+        <p>5. <strong>Финал в ванной с феном</strong> — это <strong>shock that earns its place</strong>. Не дешёвый шок, а logical extension цифрового бомбардирования. <span class="formula">heartbreak earned</span>.</p>
+        <p style="margin-top: 14px;"><strong>Что осторожно:</strong> два варианта разрешения. <strong>Выберите один до репетиций.</strong> Vignette comedy требует tight pacing — два варианта = два разных шоу. Я бы взял <strong>Вариант 2</strong> (трюки на тросах), потому что он визуально продолжает абсурд. Кирпич в первом варианте слишком мрачен для комедии и слишком мягок для трагедии.</p>
+        <p><strong>Жанр:</strong> <span class="formula">comedy</span> + <span class="formula">stylish</span> + <span class="formula">show</span> с маленьким <span class="formula">heartbreak</span> в финале (фен).</p>
+      </div>
+
+      <h3>// рисунок / vasya</h3>
+      <div class="drawing">
+        <div class="drawing-meta"><span class="num">drawing 02 / ded blogger</span><span class="author">— Vasya Berezin</span></div>
+        <img src="assets/drawings/02_ded_blogger.jpg" alt="Дед-Блоггер — рисунок Vasya: красное пятно (гитара/женщина), чёрная мебель и сетап, силуэты внизу">
+      </div>
+
+      <div class="vasya-comment">
+        <span class="placeholder">[ комментарий Vasya — про Опцию 1 vs 2, про роль Юрия Дудя в Париже, про связь сцены в ванной с Чеховым ]</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="close-scene" onclick="closeScene('ded')">[ x ] закрыть</button>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 03 ПЕРКУССИЯ                            -->
+<!-- ═══════════════════════════════════════ -->
+<section class="scene track-3" id="scene-perc">
+  <div class="scene-head">
+    <span class="scene-num">// TR.03</span>
+    <h2 class="scene-title">Перкуссия / Лучший Друг</h2>
+    <span class="scene-time">heartbreak / 2019</span>
+  </div>
+  <p class="scene-tagline">«Уличная перкуссия. Поиск звука. Фонарики походные.»</p>
+  <span class="source-link">оригинал / 03_text/03_Percussiya_Luchshiy_Drug.pages</span>
+
+  <div class="bc-tracks">
+    <a class="bc-track" href="https://ivandorn.bandcamp.com/track/ulichnaya-percussiya" target="_blank" rel="noopener"><span class="num">альбом 06</span> Ulichnaya Percussiya <span class="dur">4:49</span> <span class="ext">↗</span></a>
+    <a class="bc-track" href="https://ivandorn.bandcamp.com/track/luchshiy-drug" target="_blank" rel="noopener"><span class="num">альбом 07</span> Luchshiy drug <span class="dur">6:23</span> <span class="ext">↗</span></a>
+  </div>
+
+  <div class="scene-grid">
+    <div class="col col-left">
+      <h3>// текст / партитура — от строчки к строчке</h3>
+      <div class="partitura">
+
+<h4>Уличная перкуссия. Поиск звука. Фонарики походные.</h4>
+
+<p>Первым источником света становится <strong>Налобный фонарик белого цвета</strong>. Загорается то в глубине сцены, то у кого-то в коридоре партера, то на балконе. Это работники сцены суетятся и перекрикиваются на французском, выясняя что произошло.</p>
+
+<p>Банда тоже зажигает фонарики и идёт вдоль сцены, выискивая предметы для продолжения банкета.</p>
+
+<p>Банда стучит по всей сцене, параллельно я — <strong>ИВан</strong> — договариваюсь с работниками сцены, чтобы нашли нечто большее, похожее на ведро и блютуз колонку. Приносят! За это время банда нашла подручные инструменты, простучав весь партер.</p>
+
+<div class="dorn-note">Функцию «подсветить музыкантов» можно отдать зрителям. Работники сцены выбирают двоих/троих из зала, вешают на них фонарики, ставят в положение — луч фонаря освещал музыкантов.</div>
+
+<p>Подключаю бас к джи-би-эль колонке, вставляю микрофон. Могу передвигаться — все провода и стойку за мной носят работники сцены. Они же пасуют микрофон между мной, <strong>Суреном и Гневом</strong>. Мы все разбросаны по залу, стучим по предметам, задаём темп и <strong>ебашим ИМПРОВИЗАЦИЮ</strong> вместе, выкрикивая слова — постепенно выходим на темп Уличной ПЕРкуссии.</p>
+
+<div class="dorn-note">Опционально: несколько блютуз колонок с микрофонами — озвучить хорошо всё происходящее в разных частях зала.</div>
+
+<p>К началу трека все фонарики налобные в зале переходят в <strong>красный свет</strong>. Идёт дым из мангала на сцене, над ним размашистыми движениями машет картонкой с голым торсом качок лысый. Подсвечивает один из работников сцены красным светом.</p>
+
+<p>Лучи красных фонариков становятся выразительнее. Движения работников сцены синхронизируются. Это уже <strong>танцоры</strong> — движениями головы направляют ритмично лучи. Сначала танцоры подсвечивают нас, потом собираются на сцене и выдают хореографию с фонариками.</p>
+
+<div class="dorn-note">Здесь нужно решение художественное.</div>
+
+<h5>// переход → Лучший Друг</h5>
+
+<p><strong>Заканчивается трек тем, что</strong> по центру сцены кто-то разводит костёр: дрова, пламя, дым. А ВОКРУГ НЕГО мы всей бандой играем в игру <strong>«УМПА_УМПА»</strong>. Это уже без музыки.</p>
+
+<div class="dorn-note">Дальше происходит плавный переход из «ПЕРКУССИИ» в «ЛУЧШИЙ ДРУГ»…</div>
+
+<p>На сцене звучит аудиозапись с телефона (2019). На ней — треск костра, голоса счастливых и вялых Дорнобандовцев и гитарные струны.</p>
+
+<div class="dorn-note">На записи запечатлено зарождение песни «ЛУЧШИЙ ДРУГ». Это TRU…</div>
+
+<p>Под неё собирается новая мизансцена. Появляются деревья, под них кладут фонарики, раздувается костёр, растягивается <strong>бельевая верёвка</strong> между деревьями. Опа! На ней висит <strong>простынь</strong>. Раздувается костёр, греются руки и ноги, декор готов. <strong>Сура берёт гитару</strong> и начинает подбирать те же аккорды, что звучат на записи. Когда находит — запись уходит.</p>
+
+<h5>// Сура играет вступление, Иван вступает. «Лучший Друг»</h5>
+
+<p>К Середине песни, на проигрыше флейты, на простынь — на бельевой верёвке — направляется луч света из глубины сцены. Появляется <strong>театр теней</strong>, который вторит музыке, сопровождая её живой тенью.</p>
+
+<div class="dorn-note">Тут всё без комментариев. Молчаливая сцена, озвученная аудиозаписью и переходящая в песню «ЛУЧШИЙ ДРУГ!» Не будем тут много нагромождать. Оставим воздух. Аудиозапись сама по себе и организация костра и декораций — этого уже достаточно. Плавный перетекейшн в другую песню.</div>
+
+<p style="text-align:center; color: var(--c3); font-weight: 500;">Человек дерево на ходулях.</p>
+
+      </div>
+    </div>
+
+    <div class="col col-right">
+
+      <h3>// чайка / параллель</h3>
+      <div class="chayka">
+        <h4>I и IV акты: озеро, простыня-парус Треплева</h4>
+        <p>В I акте Треплев ставит спектакль на берегу озера. Декорация — белая простыня на верёвке. В IV акте Заречная возвращается, вспоминает озеро.</p>
+        <div class="chayka-quote">«Помните, как мы все вместе были тогда счастливы…»<span class="src">Заречная — IV акт</span></div>
+        <p><strong>У Дорна:</strong> простыня на верёвке буквально воспроизводит декорацию Треплева. Аудиозапись 2019 года = <strong>озеро памяти</strong>, голоса друзей, костёр, гитара. <strong>Это и есть «Чайка», только без озера и без выстрела</strong> — а с уличной перкуссией и театром теней.</p>
+        <p><strong>Театр теней на простыне</strong> = тень-как-«душа мира» Заречной. Только теперь без декадентства — просто тёплая.</p>
+        <div class="dorn-echo"><strong>Доктор Дорн в I акте поёт романс</strong> под гитару: <em>«Расскажите вы ей, цветы мои, расскажите вы ей, голубые мои…»</em> Это первая «песня» в чеховской «Чайке» — и она ровно про то, чтобы передать чувство через песню, когда сам не можешь сказать. <strong>Иван Дорн с гитарой у костра, поющий «Лучший друг» — это доктор Дорн, поющий цветам.</strong> Через 130 лет — та же сцена.</div>
+      </div>
+
+      <h3>// комментарий</h3>
+      <div class="trey">
+        <h4>heart of the album / handle with care</h4>
+        <p>Это <strong>сердце альбома</strong>. Heartbreak в чистом виде. После двух комедий (Сноб + Дед-Блоггер) аудитория должна <strong>остановиться</strong>. Здесь нельзя шутить. Здесь надо плакать.</p>
+        <p><strong>Гениальная находка №1 — переход через УМПА_УМПА.</strong> Без музыки. Это <span class="formula">silent transition</span>. В мюзиклах это самый дорогой инструмент — момент, когда все молчат и слушают тишину. Иван правильно говорит «оставим воздух». Don't fill it.</p>
+        <p><strong>Гениальная находка №2 — аудиозапись 2019 года.</strong> Это <strong>real-life artifact</strong> внутри постановки. Документ. Время остановилось. Это <span class="formula">authenticity beat</span>. Зал понимает: всё, что мы видим — выстроено, но это — настоящее.</p>
+        <p><strong>Гениальная находка №3 — Сура подбирает аккорды по записи, и когда находит — запись уходит.</strong> Это <strong>passing the torch</strong>. Прошлое передаёт настоящему. Это <span class="formula">tearjerker</span>.</p>
+        <p style="margin-top: 14px;"><strong>Что важно:</strong></p>
+        <p>1. <strong>Французские рабочие сцены</strong> — это <strong>отлично</strong> для парижской премьеры. Реальные французы, не актёры. Это integrates production into performance. Лучшее решение — <strong>работники Pop-up Théâtre / Récollets</strong>. Не нанимать актёров.</p>
+        <p>2. <strong>Театр теней</strong> — низкотехнологичный, аналоговый. <span class="formula">no digital</span>. Иван сам это требует. Соблюдайте.</p>
+        <p>3. <strong>Не перетянуть.</strong> Если эта сцена идёт дольше 8 минут — теряется. Иван прав: «не нагромождать». Меньше — больше.</p>
+        <p style="margin-top: 14px;"><strong>Жанр:</strong> чистый <span class="formula">heartbreak</span>. Comedy off. Show muted. Stylish — да, но quiet stylish.</p>
+      </div>
+
+      <h3>// рисунок / vasya</h3>
+      <div class="drawing">
+        <div class="drawing-meta"><span class="num">drawing 03 / percussiya / luchshiy drug</span><span class="author">— Vasya Berezin</span></div>
+        <img src="assets/drawings/03_percussiya.jpg" alt="Перкуссия / Лучший Друг — рисунок Vasya: ночь, лес, костёр в центре, белые силуэты Дорнабанды вокруг">
+      </div>
+
+      <div class="vasya-comment">
+        <span class="placeholder">[ комментарий Vasya — про аудиозапись 2019 как «озеро памяти», про французских рабочих, про театр теней ]</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="close-scene" onclick="closeScene('perc')">[ x ] закрыть</button>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 04 ТИК ТАК / ПЕРЕДАЙ                    -->
+<!-- ═══════════════════════════════════════ -->
+<section class="scene track-4" id="scene-tiktac">
+  <div class="scene-head">
+    <span class="scene-num">// TR.04</span>
+    <h2 class="scene-title">Тик-Так / Передай</h2>
+    <span class="scene-time">core / Эмиль Дорн</span>
+  </div>
+  <p class="scene-tagline">«Сцена оформлена с единственным светофором на сцене.» Двое у перекрёстка. Затем — кафе, бабушка, внук, фамилия Дорна оказывается немецкой.</p>
+  <span class="source-link">оригинал / 03_text/04_Tik_Tac_Pereday.pages</span>
+
+  <div class="bc-tracks">
+    <a class="bc-track" href="https://ivandorn.bandcamp.com/track/tic-tac" target="_blank" rel="noopener"><span class="num">альбом 02</span> Tic Tac <span class="dur">3:24</span> <span class="ext">↗</span></a>
+    <a class="bc-track" href="https://ivandorn.bandcamp.com/track/pereday" target="_blank" rel="noopener"><span class="num">альбом 05</span> Pereday <span class="dur">5:35</span> <span class="ext">↗</span></a>
+  </div>
+
+  <div class="scene-grid">
+    <div class="col col-left">
+      <h3>// текст / партитура — от строчки к строчке</h3>
+      <div class="partitura">
+
+<h4>TIk Tak / Pereday</h4>
+
+<p>Сцена оформлена единственным <strong>светофором</strong>, который загорается красным, останавливая героев подле себя. Он работает как единственный источник света. Возможно потихонечку меняет свой цвет в синий или розовый.</p>
+
+<p>Ниже диалог между двумя героями у светофора. Она — <strong>Пышная и Высокая дама</strong>. ОН — <strong>низкого роста, лысый, напористый в осанке.</strong></p>
+
+<div class="dialog">
+<p>— Че долго ждёшь, Скажи, красуня? Сорян немного опоздал!</p>
+<p>— Вы не за ту меня признали! Идите ! Чемодан-вокзал!</p>
+<p>— Не не пойду! Ловить там нехер! Тем более когда ты здесь! Я по твою стою здесь душу. Пошли куда-нибудь поесть!</p>
+<p>— Послушайте, Мне не до шуток! И так достаточно проблем! Ступайте к своим маршрутом!</p>
+<p>— Не суетись! Я тя не съем! Давай побродим что ли вместе? Поднимем темы, потрындим… Здесь все равно на перекрёстке такой приятный я один.</p>
+<p>— Я вас не знаю! Отойдите!</p>
+<p>— Я — Петя. Как тебя зовут?</p>
+<p>— Меня?... ждут дети! Извините!</p>
+<p>— Отлично! Я тя проведу!</p>
+<p>— Не надо!</p>
+<p>— В смысле! Если можно! А то я сам здесь пропаду! Я ж тя высматривал тут, может, день каждый в нынешнем году. Ты щас за угол и в кафешку, и там флэт-вайт себе возьмёшь. Дашь свой стакан, потом присядешь (Сидишь там либо в телефоне), бриошь какой-то зажуёшь. А про детей — это отмазка. Я знаю дом твой и подъезд. Ты входишь и выходишь сольно.</p>
+<p>— Вы что за мной следите?</p>
+<p>— Йес! Сорян так получилось просто! Тебя увидел как-то раз с лицом опухшим и слезами и ты стояла, тёрла глаз. Не знаю чё у тя там было… и голубь городской не знал. В людях совсем не разбираясь, взял на рукав тебе насрал. И самый сок как раз в моменте, когда ты это просекла… Я был напротив в пяти метрах, втыкал впервые на тебя. Короче, ты там всё протёрла, и подняла свои глаза. Я был <strong>единственный свидетель</strong>, ты и взглянула на меня. Потом так искренне заржала и я в ответ с тебя поржал. Ветра порыв ещё случился и запах твой ко мне пристал. Я навсегда его запомнил и в магазин за ним пошёл. <strong>Мэйсон Кривелли, Инфрароге!</strong> 100 миллилитров — вот нашёл.</p>
+<p>— Да, это он! Как интересно… И сколько длится шпионаж?</p>
+<p>— Да как бы, похер сколько длится. Сейчас беру на абордаж! Мне нужен был предлог какой-то, чтоб к тебе яйца подкатить. Купил парфюм вместо букета, успел и песню сочинить. Дай, покажу!</p>
+<p>— Что? Здесь?</p>
+<p>— Конечно! Щас я к колонке подключусь…</p>
+<p>— Я не готова, если честно…</p>
+<p>— Я быстро всё подсуечу! Секу, красуня! Сука, села! Есть пауэр банк?</p>
+<p>— Да есть! Ой! Нет! Дома оставила…</p>
+<p>— Хреново! Или ты просто чешешь мне? А как же тот зелёный, толстый с коротким жёлтым проводком? Да не трынди, ты же всё время им заряжаешь телефон…</p>
+<p>— Ах, вы и это проследили!</p>
+<p>— Так ты ваще как «день Сурка!» Ты там всегда паркуешь велик, а когда занято — туда! Наряды все твои я знаю! Жилетка новая, кажись!</p>
+<p>— Вчера купила!</p>
+<p>— Поздравляю! Так чё с зарядкой? Есть?</p>
+<p>— Держи!</p>
+<p>— Другое дело! Щас поставлю! Добавлю красок в твою жизнь!</p>
+<p>— Уже добавил!</p>
+<p>— Ну прекрасно! Осталось сверху доложить! На подержи! Немного стрёмно! Там размышления про нас…! Можешь валить после припева! А до припева — дай мне шанс!</p>
+</div>
+
+<p>Включает песню. Идёт вступление тамбурин. Он начинает танцевать напротив — очень мужскими, промышленными движениями, в такт рубить воздух. Она слушает, приставив колонку ближе к уху. Звучит начало трека с его голосом: <strong>«Я нежный волосатый панк качаю подбородком в такт, в моей крови железный сок. Пустая улица не…»</strong></p>
+
+<p>И здесь на слоге <strong>«…Сёт»</strong> вступает уже Дорнабанда. Наш герой взлетает вверх на тросе, продолжая танцевать. Вверх подлетает или переворачивается светофор и девушка, которая слушает трек. Всё пространство на сцене, кроме музыкантов, начинает менять привычную горизонталь и вертикаль. <strong>Время начинает тянуться…</strong></p>
+
+<p>Герои на полу уже просто танцуют под Светом светофора, который уже не один — их несколько и работают как световые приборы над парой. Она всё так же с колонкой возле уха. Он смотрит на неё и как <strong>техно-викинг</strong> разрезает воздух движениями. В конце песни они оказываются сидящими за столиком французской кафешки с <strong>бриошами и чашками кофе</strong> на столе. Она встаёт: <em>«Мне надо идти! Проведёшь?»</em> Он молча встаёт и идёт с ней за кулисы…</p>
+
+<p style="font-family: var(--mono); color: var(--text-dim); font-size: 12px; padding: 10px; border: 1px dashed var(--line); display: inline-block;">// ?? Varya Shmykova — Kulushkin ??</p>
+
+<h4>Pereday</h4>
+
+<p>Столик остаётся стоять. Следующим мигом официант, говоря на французском, предлагает женщине с маленьким <strong>10-летним внуком</strong> присесть за столик, убирает грязную посуду, вытирает крошки и кладёт меню.</p>
+
+<div class="dialog">
+<p><span class="speaker">Внук</span> Бабуля. Я буду Кордон блю. Кордон, Как у папы в альбоме… А почему у нас такая фамилия?</p>
+<p><span class="speaker" style="color: var(--c4);">Бабушка</span> Это фамилия моего папы, твоего прадедушки <strong style="color: var(--c4);">Эмиля Дорна</strong>. Немецкая фамилия. ДАже Австрийская.</p>
+<p><span class="speaker">Внук</span> А почему у нас австрийская фамилия?</p>
+<p><span class="speaker" style="color: var(--c4);">Бабушка</span> Потому что твоя прабабушка вышла замуж за дедушку с такой фамилией.</p>
+<p><span class="speaker">Внук</span> А почему прадедушка не взял фамилию прабабушки? Какая у неё была фамилия?</p>
+<p><span class="speaker" style="color: var(--c4);">Бабушка</span> <strong>Перминова!</strong></p>
+<p><span class="speaker">Внук</span> Хорошо что не взял! Чё-то она мне не очень нравится…<br>
+Иван Перминов! Не! Вот <strong>Иван Дорн Джуниор</strong> — классно звучит.<br>
+А у прадедушки откуда такая фамилия? Он её у какой-то другой прапрабабушки взял?</p>
+<p><span class="speaker" style="color: var(--c4);">Бабушка</span></p>
+</div>
+
+<div class="dorn-note">Здесь ниже подразумевается рассказ лаконичный, но больМеньше раскладывающий все карты нашего семейного древа; просматривая всю географию Дронов от того, что удалось достать из переписок с родственниками в Германии… И конечно же с комментариями Внука…</div>
+
+<p>В конце сцены появляется <strong>супруга</strong>, здоровается с обоими, благодарит бабушку ЗА ТО, что посидела с внуком и забирает его за кулисы… <strong>Бабушка остаётся на месте.</strong> Играет перебор гитарный — вступление ПЕРЕДАЙ.</p>
+
+<div class="dialog">
+<p><span class="speaker" style="color: var(--c4);">Бабушка</span> <em>(обращаясь к музыкантам на подиуме)</em><br>
+Мальчишки! Сыграете эту песню у меня на похоронах!</p>
+<p><span class="speaker" style="color: var(--c4);">Иван</span> ФИгушки! Она не об этом!</p>
+</div>
+
+<div class="dorn-note">начинается куплет</div>
+
+      </div>
+    </div>
+
+    <div class="col col-right">
+
+      <h3>// чайка / параллель — главный мост</h3>
+      <div class="chayka">
+        <h4>Доктор Евгений Дорн = Эмиль Дорн</h4>
+        <p>В «Чайке» Чехова <strong>доктор Евгений Дорн</strong> — типичный «русский немец», врач, в имении Сорина. Он единственный взрослый, который замечает Треплева и его «новые формы». В финале именно он сообщает: «Константин Гаврилович застрелился».</p>
+        <div class="chayka-quote">«Я бы хотел быть таким же, как Тургенев… Как живо! Как сильно сказано! Я-то не мог. Эх, для меня уже всё кончено…»<span class="src">Дорн — IV акт</span></div>
+        <p><strong>У Дорна-музыканта:</strong> прадед — <strong>Эмиль Дорн, австриец/немец</strong>. Иван сам, через сценку, доказывает свою чеховскую родословную. <strong>Не вы строите мост — Иван его написал.</strong></p>
+        <p><strong>Бабушка ↔ Аркадина</strong>: вместо матери, которая отвергает сына — бабушка, которая прощается с любящим внуком. Поколенческий сдвиг: «Чайка» через два поколения становится мягче.</p>
+        <p><strong>«Иван Дорн Джуниор»</strong> = реинкарнация Кости Гавриловича. Только не самоубийца, а внук, любящий французский ресторан и кордон-блю.</p>
+        <div class="dorn-echo">Это <strong>центральная сцена пьесы</strong> для всей рамки. Бабушка рассказывает внуку про прадеда <strong>Эмиля Дорна, австрийца</strong>. У Чехова <strong>доктор Евгений Дорн</strong> — той же национальности и почти того же возраста. <em>«Дайте мне ваше дитё, Полина Андреевна», — говорит Дорн чьей-то жене (намёк на Машу).</em> У Ивана — бабушка передаёт фамилию внуку прямо через стол. <strong>Пьесы 1896 и 2018 объединены одной фамилией, и обе — про передачу через поколение.</strong></div>
+      </div>
+
+      <h3>// комментарий</h3>
+      <div class="trey">
+        <h4>EMOTIONAL CORE / DO NOT TOUCH</h4>
+        <p>Васья. Слушай меня. Это <strong>сердце сердца</strong>. Не серединный heartbreak (Перкуссия) — а <strong>финальный rationale</strong>. Зачем всё это вообще? Ради этой сцены.</p>
+        <p><strong>Тик-Так — это romcom-meet-cute шедевр.</strong> «Голубь нагадил, ты протёрла, и ты подняла свои глаза» — это уровень Wong Kar-wai, не Парижского кинопрома. Не упрощайте. Каждая фраза диалога идеально написана. <span class="formula">Don't rewrite a word.</span></p>
+        <p><strong>Передай — это full musical theatre.</strong> Бабушка, внук, столик, прадедушка-немец, фамилия. Это «<strong>Edelweiss</strong>» из Sound of Music — момент, когда вся история ужимается в одну простую песню. У Чехова это «Дорн (Поёт). Расскажите вы ей, цветы мои…» — да, у Чехова доктор поёт романс под гитару в I акте! Иван это знает или нет?</p>
+        <p><strong>3 правила для этой сцены:</strong></p>
+        <p>1. <span class="formula">Babushka must be played by someone older than 70.</span> Не молодая актриса с гримом. Реальная бабушка. Иначе magic gone.</p>
+        <p>2. <span class="formula">Boy must be exactly 10.</span> Не мальчик «играющий 10», а 10-летний. Если он скажет «Иван Дорн Джуниор» с интонацией ребёнка — спектакль выигран.</p>
+        <p>3. <span class="formula">No tricks here. No DAW metaphors. Just two chairs, table, menu.</span> Крымов прав. Минимум — для максимума.</p>
+        <p><strong>«Сыграете эту песню у меня на похоронах!» / «Фигушки! Она не об этом!»</strong> — это <strong>punchline всей пьесы</strong>. Песня не про похороны. Песня про передачу. <span class="formula">heart of the show</span>.</p>
+        <p style="margin-top: 14px;"><strong>Жанр:</strong> чистый <span class="formula">heartbreak</span> + крошечный <span class="formula">comedy</span> в репликах внука. Show тихое. Stylish — Wong Kar-wai уровня.</p>
+      </div>
+
+      <h3>// рисунок / vasya</h3>
+      <div class="drawing">
+        <div class="drawing-meta"><span class="num">drawing 04 / tik-tac / pereday</span><span class="author">— Vasya Berezin</span></div>
+        <img src="assets/drawings/04_tik_tac_pereday.jpg" alt="Тик-Так / Передай — рисунок Vasya: светофор, столик кафе, оранжевый свет, силуэты внизу">
+      </div>
+
+      <div class="vasya-comment">
+        <span class="placeholder">[ Это эмоциональный центр спектакля. Сюда — твой главный комментарий: связь с Чеховым через фамилию, бабушка как мать-света, актриса на роль Бабушки. ]</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="close-scene" onclick="closeScene('tiktac')">[ x ] закрыть</button>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 05 ХАПКИДО / ДЕБОШИР / 432              -->
+<!-- ═══════════════════════════════════════ -->
+<section class="scene track-5" id="scene-hapkido">
+  <div class="scene-head">
+    <span class="scene-num">// TR.05</span>
+    <h2 class="scene-title">Хапкидо / Дебошир / 432</h2>
+    <span class="scene-time">finale / triple</span>
+  </div>
+  <p class="scene-tagline">Тройной финал: разминка → восстание → манифест. Иван-балерина в мегафон, баррикады, копы, конфети — и в конце зал убирает за собой.</p>
+  <span class="source-link">оригинал / 03_text/05_Hapkido_Deboshir_432.pages</span>
+
+  <div class="bc-tracks">
+    <a class="bc-track" href="https://ivandorn.bandcamp.com/track/hapkido" target="_blank" rel="noopener"><span class="num">альбом 08</span> Hapkido <span class="dur">5:22</span> <span class="ext">↗</span></a>
+    <a class="bc-track" href="https://ivandorn.bandcamp.com/track/deboshir" target="_blank" rel="noopener"><span class="num">альбом 09</span> Deboshir <span class="dur">5:38</span> <span class="ext">↗</span></a>
+    <a class="bc-track" href="https://ivandorn.bandcamp.com/track/432" target="_blank" rel="noopener"><span class="num">альбом 10</span> 432 <span class="dur">7:49</span> <span class="ext">↗</span></a>
+  </div>
+
+  <div class="scene-grid">
+    <div class="col col-left">
+      <h3>// текст / партитура — от строчки к строчке</h3>
+      <div class="partitura">
+
+<h4>ХАПКИДО</h4>
+
+<p>Здесь нужно разрядить обстановку после ПЕРЕДАЙ.</p>
+
+<p>ПОтому предлагаю выход <strong>Физкультурника</strong> (Желательно кто-то известный). Преподаватель превращает Зал в школьный класс. Сзади появляется <strong>ДОСКА</strong>. Сам он садится за преподавательский стол и вызывает к доске одного из зрителей зала. ДАлше начинает спрашивать его по теме Хапкидо, на которую наш зритель, конечно же, не знает ответа! Преподаватель ставит двойку и отправляет обратно «ученика». Всё это сопровождается юмором и плавной подводкой от теории к практике. Тренер объявляет о том, что сейчас каждый должен найти у себя под сидением листок бумаги и сделать Хапкидо. Проводит небольшую разминку. В это время <strong>Дорнабанда, уже в спортивных костюмах</strong>, начинает записывать на драм-машинке бит, который напоминает трек Хапкидо. Дорнабанда здесь будет освобождена от инструментов и сможет свободно передвигаться по сцене. Разминка закончена. Тренер свистит в свисток! <strong>Хапкидо Хапкидо!!</strong></p>
+
+<p>ДАльше я думал сделать Постановку в этом стиле, что по ссылке ниже…</p>
+
+<p><a href="https://www.youtube.com/watch?v=zeP9wTPb8Aw" target="_blank">https://www.youtube.com/watch?v=zeP9wTPb8Aw</a></p>
+
+<p>В середине же песни постановка уже переходит в <strong>тотальное хапкидо со всем залом</strong>. В партере из боковых дверей появляются <strong>автоматы</strong>, которые обстреливают зал маленькими хапкидошками. С балконов летят огромные хапкидо. Зал превращается в Спортивную площадку по хапкидо.</p>
+
+<p>Заканчивается трек криками из коридора в Партере…</p>
+
+<h4>ПЕРЕХОД В ДЕБОШИРА</h4>
+
+<h4>ДЕБОШИР</h4>
+
+<p style="font-style: italic;"><strong>Человек ВНЕ системы.</strong></p>
+
+<p>Нужен ветер так чтоб дул прямо нам в лицо и очень сильно мегающий свет.</p>
+
+<p><strong>Администратор</strong> врывается в зал с криками: <em>«Остановите это МРАкобесие НЕМЕДЛЕННО! Это Что вообще здесь происходит. Как можно? В ЗАле с такой великой историей…! Музей! А вы такой Срач здесь устроили!»</em></p>
+
+<p>Всё это происходит на французском. Выясняют где главный, с кем вести «переговоры». Всё с уст администрации зала звучит как <strong>Ультиматум</strong>. Либо сейчас остановка мероприятия, либо она применяет силу… Выходит администратор с нашей стороны — с наушниками и микрофоном — <strong>Филипп Вулах</strong> в рабочем костюме. Пытается договориться, переводит параллельно слова администратора Дорнабанде… Всё выглядит очень реалистично. <em>Как первоапрельская шутка — очень правдивая.</em></p>
+
+<p>Переговоры не приводят ни к чему. Администратор на взводе кричит: <em>«Это вам здесь не детский садик»</em>, после этой фразы на белом (сделанном из авто-резины Лебеде) выезжает на сцену <strong>Иван в костюме балерины</strong> и кричит в Мегафон <strong>Поэзию «несогласного»</strong>.</p>
+
+<p><em>(Параллельно работники сцены выстраивают баррикады на передней линии сцены. Баррикада из декорации, которая только что была на сцене… ПЛЮС столы и стулья… Баррикадируются даже боковые выходы на сцену с партера. ЭТо становится триггером для того, чтобы усиление подскочило со стороны администрации… Выбегают <strong>органы человек 20</strong> в сумме должно хватить!! Может быть и меньше…)</em></p>
+
+<p>Поэзия со сцены заканчивается строчками типа:</p>
+
+<div class="verse">
+<span class="label">poetry of "несогласного"</span>
+«Как раз таки, детский садик…<br>
+И пока плачу за этот зал — он будет здесь происходить!»
+</div>
+
+<p>После чего администратор даёт сигнал и Филипп уже в наручниках на полу, и полицейский биты бьёт в такт по щиту. Унисон стучащих щитов достигает скорости темпа <strong>«ДЕБОШИРА»</strong>, под который, уже сидящий за фортепиано Иван (<em>оно тоже стало частью баррикады</em>) начинает играть вступление Дебошира. Дорнабанда подключается. И вот органы в униформе уже играют на щитах вместе с барабанной партией.</p>
+
+<h5>// ЗВучит Дебошир…</h5>
+
+<p>Он Сопровождается следующим сценарием…</p>
+
+<p>Первый куплет ещё остаётся словесной перепалкой. Между теми, кто на сцене и теми, кто напротив. Но к первому припеву на качелях сверху спускаются работники сцены в <strong>пачках балерины</strong> и корзинами полными хапкидо-снарядов для атаки и другими хлопушками. КО второму припеву на этих тросах <strong>«лебеди»</strong> начинают раскачиваться и простреливать ряды людей в униформах. Справа и слева пушки, которые выстреливали хапкидошками на балкон теперь разворачивают стволы в сторону органов и начинают атаковать их сзади… Перед третьим же куплетом, Иван кричит <strong>«В Атаку!!»</strong> ПРизывая зал брать снаряды и атаковать всем залом вместе. Зал подключается. И к моменту, когда наступает МАжорная часть Дебошира на <strong>2:45</strong>…</p>
+
+<p>С этого момента копы сдают позиции и начинают сыпаться, по очереди убегая из зала. С раскачивающихся качелей вместо хапкидошек уже выстреливают <strong>конфети и цветные ленточки</strong>. СВет меняет свою палитру и добавляет праздника.</p>
+
+<p><em>«Дааа, ДИГИДИДАААА, ДИГИДИДААААА…»</em> Звучит со сцены. Все празднуют победу…</p>
+
+<h5>// идеологическая кульминация</h5>
+
+<p>Потом пауза. Фортепианное проведение под лучом света… Хочется чтобы здесь на самом деле был «<strong>идеологическая кульминация</strong>». В зале должна появиться настоящая <strong>балерина</strong>, которая бы станцевала сольный номер. <strong>Танец раненого чёрного лебедя.</strong> КРасивый, мягкий, изящный, лёгкий. К фортепиано подключится <strong>ХОР</strong>. Этого нет на записи, но на сцене эта фортепианная часть будет решена именно с Хором и балериной. Академическое звучание и исполнение танца будут рефреном высокой культуры, которая на меня повлияла. Последний аккорд фортепиано в этом проведении встретит черного лебедя возле ФОртепиано рядом с Иваном.</p>
+
+<p>Дальше звучит последняя мощная <strong>кода</strong>, в которой мы споём всем залом… <em>«АААААААА_АААААААААА_АААААААА»</em>. Здесь можно добавить пушки СО2 и глобальный расстрел метафаном всего зала из пушки… Всё засыпает вокруг блёстками.</p>
+
+<p style="text-align: center; font-style: italic; color: var(--text-dim);">КОнец песни…</p>
+
+<h4>ПЕРЕХОД НА 432 герц</h4>
+
+<div class="dorn-note">В коридоре партера или на сцене появляется <strong>уборщица</strong>. Она начинает убирать.</div>
+
+<div class="verse">
+<span class="label">manifesto / 432 / Иван говорит</span>
+«Однажды мне мой педагог по изобразительному искусству в Институте сказал: <strong>«Совершайте ошибки с удовольствием, но не чувствуйте за них ответственность!»</strong> С тех пор я перестал бояться чего-то неправильного. Я подумал, что если это делается искренне, то это уже имеет право на попытку. Даже, если потом тебе за это прилетит — ты это делал не желая никому зла; с любовью; от чистого сердца. <strong>Ошибка становится таковой только лишь когда её признают.</strong> А значит будут стараться её больше не повторять.»
+</div>
+
+<div class="dorn-note">КТо-то из работников сцены подходит к уборщице и просит поделиться мусорным пакетом, чтобы помочь ей убрать мусор.</div>
+
+<div class="verse">
+«Мы просто обязаны спотыкаться, чтобы знать как падать, и как потом снова подняться. И выходить за фарватер, чтобы спросить, а там ли он должен сейчас стоять…? Порой идти в сопротивление чтобы понять собственные силы и устойчивость своих убеждений. Нам придётся кого-то однажды обидеть, чтобы прочувствовать эту боль из чужих глаз и стать ещё человечнее…»
+</div>
+
+<div class="dorn-note">Несколько работников сцены показываются в зале с целой кучей метел, ведер орудий чистого труда. Уже все работники сцены, включая Хор убирают. Инвентарь выдаётся всем зрителям, желающим помочь. В идеале призвать убираться весь зал. Так чтобы в каждом ряду был мусорный пакет, совок и метла.</div>
+
+<div class="verse">
+«И пускай обижают нас! Люди должны ошибаться. Это прогресс человека в пути к частоте…»
+</div>
+
+<p style="text-align: center; font-weight: 700; color: var(--c5); font-size: 20px; margin: 20px 0;">«Тайна чистоты 432»</p>
+
+      </div>
+
+      <div class="timecode-list">
+        <div class="tc-row"><b>1</b> ХАПКИДО — разминка с залом, обстрел хапкидошками</div>
+        <div class="tc-row"><b>2</b> ДЕБОШИР — администратор-француз, баррикады, поэзия несогласного</div>
+        <div class="tc-row"><b>2:45</b> мажор: копы сдают, конфети, цветные ленточки</div>
+        <div class="tc-row"><b>3</b> кода: чёрный лебедь + хор + Иван у фортепиано</div>
+        <div class="tc-row"><b>432</b> уборщица, манифест, зал убирает за собой</div>
+      </div>
+    </div>
+
+    <div class="col col-right">
+
+      <h3>// чайка / параллель</h3>
+      <div class="chayka">
+        <h4>IV акт: «Константин Гаврилович застрелился»</h4>
+        <p>В финале Чехова Треплев стреляется за сценой. Дорн-доктор сообщает Тригорину тихо. Аркадина не знает — играют, всё продолжается.</p>
+        <div class="chayka-quote">«Дело в том, что Константин Гаврилович застрелился…»<span class="src">Дорн — IV акт, последняя реплика пьесы</span></div>
+        <p><strong>У Дорна-музыканта:</strong> вместо самоубийства — <strong>уборка зала всей публикой</strong>. Манифест ошибки. «Человек должен ошибаться, это прогресс в пути к частоте.» <strong>Обратный финал Чайки</strong>: не смерть, а очищение. Не молчание, а 432 герц.</p>
+        <p>Сцена «Дебошир» = Аркадина срывает Треплева, но в новом виде — администратор-француз срывает спектакль Ивана. <strong>Та же логика, но превращена в карнавал-восстание-манифест.</strong></p>
+        <p><strong>Раненый чёрный лебедь</strong> в коде = чайка-как-Заречная. Не «я — чайка» Треплева, а танец без слов.</p>
+        <div class="dorn-echo">У Чехова именно <strong>доктор Дорн</strong> произносит <strong>последнюю реплику пьесы</strong>: <em>«Дело в том, что Константин Гаврилович застрелился…»</em> — отводит Тригорина в сторону, чтобы Аркадина не услышала. У Ивана этот же доктор, через 130 лет, после баррикад и копов, после танца чёрного лебедя, говорит уборщице и залу: <em>«Совершайте ошибки с удовольствием, не чувствуйте за них ответственность»</em>. <strong>Та же фигура, но реплика обратная: вместо смерти — освобождение от вины.</strong> Дорн заканчивает «Чайку» сообщением о смерти. Иван Дорн заканчивает «432» отменой смерти как ошибки.</div>
+      </div>
+
+      <h3>// комментарий</h3>
+      <div class="trey">
+        <h4>FINALE / TRIPLE / political stakes</h4>
+        <p>Это <strong>тройной финал</strong>. Я разберу каждый слой.</p>
+        <p><strong>HAPKIDO = warm-up.</strong> Класс физкультуры с залом. <strong>Этот трюк работал в The Producers, в Tony N' Tina's Wedding, в Sleep No More.</strong> Зрители участвуют — формируется коллектив. Ставка ясна: <strong>зал не зрители, а участники</strong>.</p>
+        <p><strong>Известный физкультурник</strong> — это критически важно. <span class="formula">cameo casting</span>. В Париже — какой-нибудь известный спортсмен из Ligue 1 или борец. Это даёт публике <strong>permission to play</strong>.</p>
+        <p><strong>DEBOSHIR = climax / political moment.</strong> Окей, теперь жёстко.</p>
+        <p>1. <strong>Иван в костюме балерины с мегафоном на белом лебеде из автомобильной резины</strong> — это <span class="formula">most iconic image of the show</span>. Это уровень <strong>«Springtime for Hitler»</strong> из The Producers, но без иронии. Образ должен быть. Не <strong>избегайте</strong> его. Но он требует <strong>безупречной хореографии</strong> — иначе превратится в фрик-шоу.</p>
+        <p>2. <strong>Администратор-француз кричит «остановите мракобесие»</strong> — это и есть <strong>Аркадина срывает Треплева</strong>. <span class="formula">show within show, framed by reality</span>. Зрители первые 2 минуты <strong>верят, что это правда</strong>. Это работает только если actress administratrix — настоящая французская женщина (не русская), и текст — действительно безупречный французский. <span class="formula">no Russian accent</span>. Иначе верить не будут.</p>
+        <p>3. <strong>«Поэзия несогласного» в мегафон</strong> — Vasya, тут нужна <strong>осторожность</strong>. Парижские власти 2026 знают разницу между художественным жестом и <strong>политической акцией без разрешения</strong>. Если в тексте «несогласного» есть прямые отсылки к режимам — <span class="formula">may need lawyer review before premiere</span>. Иначе афтер-парти в полицейском участке.</p>
+        <p><strong>432 = the silence after.</strong> Этот финал — гениальный. Зал убирает за собой. Манифест искренней ошибки. <span class="formula">anti-finale</span>. Не катарсис, а очищение.</p>
+        <p>1. <strong>«Совершайте ошибки с удовольствием, но не чувствуйте за них ответственность»</strong> — это и есть <strong>moral of the entire show</strong>. У Треплева провал = смерть. У Ивана провал = свобода.</p>
+        <p>2. <strong>Балерина-чёрный лебедь под фортепиано</strong> — это нужен <strong>ОЧЕНЬ хороший танцор</strong>. Не просто хорошая. Великий. Если не Crystal Pite уровня — лучше убрать. Дешёвая балерина в коде = обвал всего финала.</p>
+        <p>3. <strong>Зал с мётлами</strong> — <strong>не насиловать.</strong> Не каждый зритель уберёт. Кто хочет — берёт. Кто не хочет — наблюдает. <span class="formula">opt-in participation</span>. Иначе принуждение и кринж.</p>
+        <p style="margin-top: 14px;"><strong>Жанр всех трёх:</strong> <span class="formula">comedy</span> (хапкидо) → <span class="formula">political show</span> (дебошир) → <span class="formula">heartbreak / manifesto</span> (432). Это как Hairspray + RENT + Springtime for Hitler. Невероятно. Если соберёте — спектакль войдёт в историю. <strong>Если не соберёте — катастрофа.</strong> Пять минут от шедевра до катастрофы.</p>
+      </div>
+
+      <h3>// рисунок / vasya</h3>
+      <div class="drawing">
+        <div class="drawing-meta"><span class="num">drawing 05 / hapkido / deboshir / 432</span><span class="author">— Vasya Berezin</span></div>
+        <img src="assets/drawings/05_hapkido_finale.jpg" alt="Хапкидо / Дебошир / 432 — рисунок Vasya: фортепиано-баррикада, балерина-чёрный лебедь, Иван в центре, ряд силуэтов снизу">
+      </div>
+
+      <div class="vasya-comment">
+        <span class="placeholder">[ Vasya — самое политически чувствительное место. Это не про Россию-Украину буквально, а про человека вне системы. Уточнить позицию. ]</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="close-scene" onclick="closeScene('hapkido')">[ x ] закрыть</button>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 06 ЛЯ РЭ                                -->
+<!-- ═══════════════════════════════════════ -->
+<section class="scene track-6" id="scene-lyare">
+  <div class="scene-head">
+    <span class="scene-num">// TR.06</span>
+    <h2 class="scene-title">Ля рэ</h2>
+    <span class="scene-time">tba</span>
+  </div>
+  <p class="scene-tagline"><strong style="color: var(--c2);">⚠ Трек ЕСТЬ, сценки НЕТ.</strong> «La Re» — третий по порядку трек на альбоме (4:10). Иван написал музыку, но сценку к ней не дописал. Иван её в драматургический порядок пьесы НЕ включил. По решению Юхананова — это место Vasya внутри пьесы Дорна.</p>
+
+  <div class="bc-tracks">
+    <a class="bc-track" href="https://ivandorn.bandcamp.com/track/la-re" target="_blank" rel="noopener" style="--clip-color: var(--c2);"><span class="num">альбом 03</span> La Re <span class="dur">4:10</span> <span class="ext">↗ bandcamp / послушай и реши что с ней делать</span></a>
+  </div>
+
+  <div class="scene-grid">
+    <div class="col col-left">
+      <h3>// статус</h3>
+      <div class="partitura">
+<p><strong style="color: var(--c2);">Уточнение по результату Bandcamp:</strong></p>
+<p>В альбоме «Dorndom» — <strong>10 треков</strong>. <strong>«La Re» (4:10) — третий по счёту в альбоме</strong>. Музыка Ивана уже написана, выпущена, доступна. Но в <strong>пьесе</strong> Иван эту композицию <strong>не использовал</strong> — пропустил при составлении драматургического порядка сценок.</p>
+<p>То есть «не дописана сценка», а не «не дописан трек». Vasya, либо ты сам послушай La Re и реши — куда её вписать в пьесу (если вообще), либо она остаётся пропущенной, как структурный пробел — может быть, осознанно.</p>
+<p><strong>Юхананов:</strong> «Не торопи Ивана — это пространство уже подарено тебе. Сюда впишется то, чего не было до репетиций.»</p>
+<p><strong>Возможные варианты — куда включить La Re:</strong></p>
+<ol style="margin-left: 24px; line-height: 1.8;">
+<li><strong>Между Перкуссией и Тик-Так</strong> — мост-пауза, как чеховский 2-летний пропуск между III и IV актами.</li>
+<li><strong>Перед самым началом Сноба</strong> — открытие закрытого занавеса, прелюдия / overture.</li>
+<li><strong>В финале после 432</strong> — кода-после-уборки. Зрители выходят, а La Re играет в фойе.</li>
+<li><strong>Не использовать в спектакле</strong> — La Re как «трек только для сайта» с отдельной страницей и комментарием Vasya.</li>
+<li><strong>Сценка-в-зрительной-памяти</strong> — La Re играет в полной темноте, без сцены, без актёров. 4 минуты 10 секунд тишины и трека.</li>
+</ol>
+      </div>
+    </div>
+    <div class="col col-right">
+      <h3>// чайка / параллель</h3>
+      <div class="chayka">
+        <h4>«Между третьим и четвёртым актом проходит два года»</h4>
+        <p>У Чехова между III и IV актами — двухлетний пропуск. Заречная за это время рожает, теряет ребёнка, ездит, играет в провинциальных театрах. Этот разрыв — между миром-до и миром-после. Ничего не показывают.</p>
+        <p><strong>«La Re»</strong> Ивана — это <strong>трек, существующий вне нарратива пьесы</strong>. Иван его пропустил. Это и есть «два года» Чехова — музыка, которая звучит, но события которой не показаны. Пропуск, который можно либо <strong>оставить пропуском</strong> (мощный режиссёрский ход — пустое место в самом материале), либо <strong>заполнить разговором с Чеховым</strong>.</p>
+        <p><strong>Гипотеза:</strong> La Re — единственный трек на альбоме, который не вошёл в пьесу. Это и есть твоя личная «чайка» — то, что улетает за кадром.</p>
+        <div class="dorn-echo">У Чехова в IV акте Заречная пересказывает Треплеву <strong>его собственную пьесу</strong> — ту самую «новые формы», что провалилась в I акте: <em>«Люди, львы, орлы и куропатки, рогатые олени, гуси, пауки…»</em> Через два года она помнит её наизусть. <strong>«La Re»</strong> может стать этим возвращением — треком, который звучит «через два года», когда уже всё прошло. <strong>Доктор Дорн</strong> здесь молчит — он только слушает. Может быть, и в нашем спектакле La Re — это сцена, где никто не говорит, только звучит.</div>
+      </div>
+
+      <h3>// комментарий</h3>
+      <div class="trey">
+        <h4>the missing track / structural gap</h4>
+        <p>Васья. Ня делайте без неё. Шесть треков = шесть сценок. Пять — обрезанная пятидневка. Альбом без последнего трека = недопил.</p>
+        <p>Если Иван не допишет — <strong>напишите вы</strong>. Это <span class="formula">director's privilege</span>. Brecht писал текст к чужой музыке. Sondheim писал музыку к чужому тексту. Vasya пишет сценку к ненаписанному треку. Это нормально.</p>
+        <p><strong>Что я бы предложил:</strong> Ля рэ = <strong>возвращение Бабушки</strong>. Она одна за столиком кафе. Внука нет. Прошло два года. Она поёт мелодию без текста. Тишина. Конец. <span class="formula">heartbreak in absentia</span>.</p>
+      </div>
+
+      <h3>// рисунок / vasya</h3>
+      <div class="drawing-slot">
+        <div class="label">drawing 06 / open</div>
+        <div class="hint">Пустое место. Можно нарисовать что должно быть. Или оставить пустым как маркер.</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="close-scene" onclick="closeScene('lyare')">[ x ] закрыть</button>
+</section>
+
+<footer>
+  <div>// Дорн : Чайка / draft 0.2 / 2026-05-01</div>
+  <div class="meta">// stack: vanilla HTML/CSS/JS / inter + jetbrains mono / static / tba: github pages</div>
+</footer>
+
+<script>
+const scenes = ['snob', 'ded', 'perc', 'tiktac', 'hapkido', 'lyare'];
+
+function openScene(id) {
+  scenes.forEach(s => {
+    const el = document.getElementById('scene-' + s);
+    if (el) el.classList.remove('open');
+  });
+  const target = document.getElementById('scene-' + id);
+  if (target) {
+    target.classList.add('open');
+    setTimeout(() => target.scrollIntoView({behavior: 'smooth', block: 'start'}), 50);
+  }
+}
+
+function closeScene(id) {
+  const el = document.getElementById('scene-' + id);
+  if (el) el.classList.remove('open');
+  document.querySelector('.timeline-wrap').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+</script>
+
+</body>
+</html>
